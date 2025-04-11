@@ -1,7 +1,7 @@
 package ar.edu.unq.pelotear.controller
 
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.controller.DTOs.CreateUserDTO
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.controller.DTOs.UserDTO
+import ar.edu.unq.pelotear.controller.DTOs.CreateUserDTO
+import ar.edu.unq.pelotear.controller.DTOs.UserDTO
 import ar.edu.unq.pelotear.model.User
 import ar.edu.unq.pelotear.service.UserService
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
-import java.util.*
 
 @RestController
 @RequestMapping("/users")
@@ -19,7 +18,7 @@ class UserController(
     private val userService: UserService
 ) {
 
-    @PostMapping
+    @PostMapping("/register")
     fun createUser(@RequestBody user: CreateUserDTO): UserDTO? {
         return userService.createUser(user.toModel())
             ?.toDTO()
@@ -38,14 +37,15 @@ class UserController(
     }
 
     @DeleteMapping("/{id}")
-    fun deleteUser(@PathVariable id: String): Unit {
+    fun deleteUser(@PathVariable id: String) {
         return userService.deleteUser(id)
     }
 
     private fun CreateUserDTO.toModel(): User {
         return User(
-            id = UUID.randomUUID().toString(),
+            nickname = this.nickname,
             name = this.name,
+            lastname = this.lastname,
             email = this.email,
             password = this.password
         )
