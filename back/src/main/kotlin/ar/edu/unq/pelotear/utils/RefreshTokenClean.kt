@@ -14,7 +14,6 @@ class RefreshTokenCleaner(
     @Scheduled(cron = "0 0 */12 * * *")
     fun removeExpiredTokens() {
         val now = Instant.now()
-        val deletedCount = refreshTokenRepository.deleteByExpirationDateBefore(now)
-        println("Limpieza de tokens: $deletedCount tokens expirados eliminados")
+        refreshTokenRepository.deleteByExpirationDateBefore(now)
     }
 }
