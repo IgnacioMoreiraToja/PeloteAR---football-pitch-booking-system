@@ -25,7 +25,7 @@ open class SecurityConfiguration(
         return http.csrf{ it.disable()}
             .authorizeHttpRequests{
                 it
-                    .requestMatchers("/auth/login", "/users/register", "/error")
+                    .requestMatchers("/auth/login", "/auth/refresh", "/users/register", "/error")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/users/register")
                     .permitAll()

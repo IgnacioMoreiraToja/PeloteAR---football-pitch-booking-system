@@ -1,4 +1,4 @@
-package ar.edu.unq.pelotear.service
+package ar.edu.unq.pelotear.service.implementations
 
 import ar.edu.unq.pelotear.repositories.UserRepository
 import org.springframework.security.core.userdetails.User
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service
 typealias ApplicationUser = ar.edu.unq.pelotear.model.User
 
 @Service
-class CustomerUserDetailsService(
+class CustomerUserDetailsServiceImpl(
     private val userRepository: UserRepository
 ): UserDetailsService {
 

@@ -1,7 +1,7 @@
 package ar.edu.unq.pelotear.configuration
 
-import ar.edu.unq.pelotear.service.CustomerUserDetailsService
 import ar.edu.unq.pelotear.service.TokenService
+import ar.edu.unq.pelotear.service.implementations.CustomerUserDetailsServiceImpl
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
@@ -14,14 +14,14 @@ import org.springframework.web.filter.OncePerRequestFilter
 
 @Component
 class JwtAuthenticationFilter(
-    private val userDetailsService: CustomerUserDetailsService,
+    private val userDetailsService: CustomerUserDetailsServiceImpl,
     private val tokenService: TokenService
 ): OncePerRequestFilter() {
     override fun doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, filterChain: FilterChain) {
         val requestURI = request.requestURI
 
         // Solo procesar si la ruta no es '/users/register' o '/auth/login'
-        if (requestURI.contains("/users/register") || requestURI.contains("/auth/login")) {
+        if (requestURI.contains("/users/register") || requestURI.contains("/auth/")) {
             filterChain.doFilter(request, response)
             return
         }
