@@ -1,7 +1,7 @@
-package ar.edu.unq.pelotear.ar.edu.unq.pelotear.configuration
+package ar.edu.unq.pelotear.configuration
 
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.service.CustomerUserDetailsService
 import ar.edu.unq.pelotear.repositories.UserRepository
+import ar.edu.unq.pelotear.service.CustomerUserDetailsService
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -11,7 +11,6 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration
 import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
-import org.springframework.security.crypto.password.NoOpPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 
 @Configuration

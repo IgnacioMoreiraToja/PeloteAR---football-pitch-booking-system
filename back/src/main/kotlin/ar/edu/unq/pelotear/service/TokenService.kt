@@ -1,6 +1,6 @@
-package ar.edu.unq.pelotear.ar.edu.unq.pelotear.service
+package ar.edu.unq.pelotear.service
 
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.configuration.JwtProperties
+import ar.edu.unq.pelotear.configuration.JwtProperties
 import io.jsonwebtoken.Claims
 import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys
@@ -48,7 +48,7 @@ class TokenService(
             .subject
     }
 
-    private fun isExpired(token: String): Boolean {
+    fun isExpired(token: String): Boolean {
         return getAllClaims(token)
             .expiration
             .before(Date(System.currentTimeMillis()))

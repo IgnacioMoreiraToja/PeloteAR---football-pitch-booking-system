@@ -1,4 +1,4 @@
-package ar.edu.unq.pelotear.ar.edu.unq.pelotear.service
+package ar.edu.unq.pelotear.service
 
 import ar.edu.unq.pelotear.repositories.UserRepository
 import org.springframework.security.core.userdetails.User

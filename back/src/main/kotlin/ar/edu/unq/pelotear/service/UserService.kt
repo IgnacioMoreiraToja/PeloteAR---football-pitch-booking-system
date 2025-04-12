@@ -1,6 +1,6 @@
 package ar.edu.unq.pelotear.service
 
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.UserNotFoundException
+import ar.edu.unq.pelotear.errores.UserNotFoundException
 import ar.edu.unq.pelotear.repositories.UserRepository
 import ar.edu.unq.pelotear.model.User
 import org.springframework.security.crypto.password.PasswordEncoder

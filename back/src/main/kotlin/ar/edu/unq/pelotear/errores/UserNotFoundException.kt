@@ -1,4 +1,4 @@
-package ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores
+package ar.edu.unq.pelotear.errores
 
 class UserNotFoundException : Exception() {
     override val message: String?

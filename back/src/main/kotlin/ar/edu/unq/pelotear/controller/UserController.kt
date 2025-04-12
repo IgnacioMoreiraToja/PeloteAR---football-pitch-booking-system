@@ -1,11 +1,10 @@
 package ar.edu.unq.pelotear.controller
 
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.controller.DTOs.LoginUserDTO
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.service.AuthenticationService
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.service.TokenService
 import ar.edu.unq.pelotear.controller.DTOs.CreateUserDTO
+import ar.edu.unq.pelotear.controller.DTOs.LoginUserDTO
 import ar.edu.unq.pelotear.controller.DTOs.UserDTO
 import ar.edu.unq.pelotear.model.User
+import ar.edu.unq.pelotear.service.AuthenticationService
 import ar.edu.unq.pelotear.service.UserService
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
@@ -35,10 +34,10 @@ class UserController(
             password = user.password
         )
 
-        val token = authenticationService.getToken(loginDTO)
+        val tokens = authenticationService.getTokens(loginDTO)
         val headers = HttpHeaders()
-        headers["Authorization"] = token
-
+        headers["Authorization"] = tokens.accessToken
+        headers["Refresh-Token"] = tokens.refreshToken
         return ResponseEntity
             .ok()
             .headers(headers)

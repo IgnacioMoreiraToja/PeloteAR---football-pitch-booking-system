@@ -1,4 +1,4 @@
-package ar.edu.unq.pelotear.ar.edu.unq.pelotear.configuration
+package ar.edu.unq.pelotear.configuration
 
 import org.springframework.boot.context.properties.ConfigurationProperties
 
