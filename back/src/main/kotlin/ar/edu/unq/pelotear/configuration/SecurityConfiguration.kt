@@ -25,12 +25,14 @@ open class SecurityConfiguration(
         return http.csrf{ it.disable()}
             .authorizeHttpRequests{
                 it
+                    .requestMatchers("/swagger-ui/**", "/v3/api-docs/**")
+                    .permitAll()
                     .requestMatchers("/auth/login", "/auth/refresh", "/users/register", "/error")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/users/register")
                     .permitAll()
                     .anyRequest()
-                    .fullyAuthenticated()
+                    .authenticated()
             }
             .sessionManagement{
                 it.sessionCreationPolicy(SessionCreationPolicy.STATELESS)

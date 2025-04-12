@@ -11,7 +11,6 @@ import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource
 import org.springframework.stereotype.Component
 import org.springframework.web.filter.OncePerRequestFilter
-
 @Component
 class JwtAuthenticationFilter(
     private val userDetailsService: CustomerUserDetailsServiceImpl,
@@ -20,20 +19,33 @@ class JwtAuthenticationFilter(
     override fun doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, filterChain: FilterChain) {
         val requestURI = request.requestURI
 
-        // Solo procesar si la ruta no es '/users/register' o '/auth/login'
-        if (requestURI.contains("/users/register") || requestURI.contains("/auth/")) {
+        // Lista de rutas públicas que deben permitirse sin autenticación
+        val publicPaths = listOf(
+            "/users/register",
+            "/auth/login",
+            "/auth/refresh",
+            "/swagger-ui",
+            "/swagger-ui/",
+            "/swagger-ui/index.html",
+            "/v3/api-docs",
+            "/error"
+        )
+
+        // Verificar si la ruta actual es pública
+        if (publicPaths.any { requestURI.startsWith(it) }) {
             filterChain.doFilter(request, response)
             return
         }
 
         val authHeader: String? = request.getHeader("Authorization")
 
-        if (authHeader.doesNotContainBearerToken()) {
+        // Si no hay encabezado de autorización o no comienza con "Bearer "
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response)
             return
         }
 
-        val jwtToken = authHeader!!.extractTokenValue()
+        val jwtToken = authHeader.substring(7) // Extrae el token después de "Bearer "
         val nickname = tokenService.extractNickname(jwtToken)
 
         if (nickname != null && SecurityContextHolder.getContext().authentication == null) {
@@ -46,16 +58,8 @@ class JwtAuthenticationFilter(
         filterChain.doFilter(request, response)
     }
 
-    private fun String?.doesNotContainBearerToken(): Boolean {
-        return this != null && !this.startsWith("Bearer ")
-    }
-
-    private fun String.extractTokenValue(): String {
-        return this.substringAfter("Bearer ")
-    }
-
     private fun updateContext(foundUser: UserDetails, request: HttpServletRequest) {
-        val authToken = UsernamePasswordAuthenticationToken(foundUser, null, null)
+        val authToken = UsernamePasswordAuthenticationToken(foundUser, null, foundUser.authorities)
         authToken.details = WebAuthenticationDetailsSource().buildDetails(request)
 
         SecurityContextHolder.getContext().authentication = authToken

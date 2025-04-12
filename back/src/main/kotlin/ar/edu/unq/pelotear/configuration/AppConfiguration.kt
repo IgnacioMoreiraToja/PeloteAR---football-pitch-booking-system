@@ -2,6 +2,11 @@ package ar.edu.unq.pelotear.configuration
 
 import ar.edu.unq.pelotear.repositories.UserRepository
 import ar.edu.unq.pelotear.service.implementations.CustomerUserDetailsServiceImpl
+import io.swagger.v3.oas.models.OpenAPI
+import io.swagger.v3.oas.models.info.Info
+import io.swagger.v3.oas.models.security.SecurityRequirement
+import io.swagger.v3.oas.models.security.SecurityScheme
+import org.springdoc.core.models.GroupedOpenApi
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -17,6 +22,7 @@ import org.springframework.security.crypto.password.PasswordEncoder
 @Configuration
 @EnableConfigurationProperties(JwtProperties::class)
 @EnableAspectJAutoProxy(proxyTargetClass = false)
+
 open class AppConfiguration {
 
     @Bean
@@ -41,5 +47,38 @@ open class AppConfiguration {
     @Bean
     open fun authenticationManager(config: AuthenticationConfiguration): AuthenticationManager {
         return config.authenticationManager
+    }
+
+    @Bean
+    open fun customOpenAPI(): OpenAPI {
+        val jwtSchemeName = "JWT"
+
+        return OpenAPI()
+            .info(
+                Info()
+                    .title("PeloteAR's API")
+                    .version("1.0")
+                    .description("API for the Backend of a Soccer Field Booking System")
+            )
+            .addSecurityItem(SecurityRequirement().addList(jwtSchemeName))
+            .components(
+                io.swagger.v3.oas.models.Components()
+                    .addSecuritySchemes(
+                        jwtSchemeName,
+                        SecurityScheme()
+                            .name(jwtSchemeName)
+                            .type(SecurityScheme.Type.HTTP)
+                            .scheme("bearer")
+                            .bearerFormat("JWT")
+                    )
+            )
+    }
+
+    @Bean
+    open fun publicApi(): GroupedOpenApi? {
+        return GroupedOpenApi.builder()
+            .group("public")
+            .pathsToMatch("/**")
+            .build()
     }
 }
