@@ -15,7 +15,7 @@ class CustomerUserDetailsService(
 ): UserDetailsService {
 
     override fun loadUserByUsername(username: String): UserDetails {
-        userRepository.findByNickname(username)
+        return userRepository.findByNickname(username)
             ?.mapToUserDetails()
             ?: throw UsernameNotFoundException(username)
     }

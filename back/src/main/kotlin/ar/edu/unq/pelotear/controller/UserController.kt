@@ -1,9 +1,15 @@
 package ar.edu.unq.pelotear.controller
 
+import ar.edu.unq.pelotear.ar.edu.unq.pelotear.controller.DTOs.LoginUserDTO
+import ar.edu.unq.pelotear.ar.edu.unq.pelotear.service.AuthenticationService
+import ar.edu.unq.pelotear.ar.edu.unq.pelotear.service.TokenService
 import ar.edu.unq.pelotear.controller.DTOs.CreateUserDTO
 import ar.edu.unq.pelotear.controller.DTOs.UserDTO
 import ar.edu.unq.pelotear.model.User
 import ar.edu.unq.pelotear.service.UserService
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -15,13 +21,28 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 @RequestMapping("/users")
 class UserController(
-    private val userService: UserService
+    private val userService: UserService,
+    private val authenticationService: AuthenticationService
 ) {
 
     @PostMapping("/register")
-    fun createUser(@RequestBody user: CreateUserDTO): UserDTO? {
-        return userService.createUser(user.toModel())
-            ?.toDTO()
+    fun createUser(@RequestBody user: CreateUserDTO): ResponseEntity<UserDTO> {
+        val savedUser = userService.createUser(user.toModel())
+            ?: return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()
+
+        val loginDTO = LoginUserDTO(
+            nickname = savedUser.nickname,
+            password = user.password
+        )
+
+        val token = authenticationService.getToken(loginDTO)
+        val headers = HttpHeaders()
+        headers["Authorization"] = token
+
+        return ResponseEntity
+            .ok()
+            .headers(headers)
+            .body(savedUser.toDTO())
     }
 
     @GetMapping

@@ -17,13 +17,13 @@ class TokenService(
     )
 
     fun generate(
-        userDetails: UserDetails,
+        nickname: String,
         expirationDate: Date,
         additionalClaims: Map<String, Any> = emptyMap()
     ): String {
         return Jwts.builder()
             .claims()
-            .subject(userDetails.username)
+            .subject(nickname)
             .issuedAt(Date(System.currentTimeMillis()))
             .expiration(expirationDate)
             .add(additionalClaims)
@@ -48,7 +48,7 @@ class TokenService(
             .subject
     }
 
-    fun isExpired(token: String): Boolean {
+    private fun isExpired(token: String): Boolean {
         return getAllClaims(token)
             .expiration
             .before(Date(System.currentTimeMillis()))

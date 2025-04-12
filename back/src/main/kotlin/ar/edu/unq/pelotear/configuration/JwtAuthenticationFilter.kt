@@ -20,6 +20,14 @@ class JwtAuthenticationFilter(
     private val tokenService: TokenService
 ): OncePerRequestFilter() {
     override fun doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, filterChain: FilterChain) {
+        val requestURI = request.requestURI
+
+        // Solo procesar si la ruta no es '/users/register' o '/auth/login'
+        if (requestURI.contains("/users/register") || requestURI.contains("/auth/login")) {
+            filterChain.doFilter(request, response)
+            return
+        }
+
         val authHeader: String? = request.getHeader("Authorization")
 
         if (authHeader.doesNotContainBearerToken()) {
@@ -30,19 +38,18 @@ class JwtAuthenticationFilter(
         val jwtToken = authHeader!!.extractTokenValue()
         val nickname = tokenService.extractNickname(jwtToken)
 
-        if (nickname != null && SecurityContextHolder.getContext().authentication != null) {
+        if (nickname != null && SecurityContextHolder.getContext().authentication == null) {
             val foundUser = userDetailsService.loadUserByUsername(nickname)
 
             if (tokenService.isValid(jwtToken, foundUser)) {
                 updateContext(foundUser, request)
             }
-
-            filterChain.doFilter(request, response)
         }
+        filterChain.doFilter(request, response)
     }
 
     private fun String?.doesNotContainBearerToken(): Boolean {
-        return this != null && this.startsWith("Bearer ")
+        return this != null && !this.startsWith("Bearer ")
     }
 
     private fun String.extractTokenValue(): String {
