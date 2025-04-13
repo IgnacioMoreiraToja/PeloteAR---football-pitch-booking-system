@@ -1,8 +1,10 @@
-package ar.edu.unq.pelotear.ar.edu.unq.pelotear.repositories
+package ar.edu.unq.pelotear.repositories
 
+import ar.edu.unq.pelotear.model.User
+import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
 
 @Repository
-class UserRepository {
-
+interface UserRepository : JpaRepository<User, String> {
+    fun findByNickname(nickname: String): User?
 }
