@@ -19,7 +19,6 @@ class JwtAuthenticationFilter(
     override fun doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, filterChain: FilterChain) {
         val requestURI = request.requestURI
 
-        // Lista de rutas públicas que deben permitirse sin autenticación
         val publicPaths = listOf(
             "/users/register",
             "/auth/login",
@@ -31,7 +30,6 @@ class JwtAuthenticationFilter(
             "/error"
         )
 
-        // Verificar si la ruta actual es pública
         if (publicPaths.any { requestURI.startsWith(it) }) {
             filterChain.doFilter(request, response)
             return
@@ -39,13 +37,12 @@ class JwtAuthenticationFilter(
 
         val authHeader: String? = request.getHeader("Authorization")
 
-        // Si no hay encabezado de autorización o no comienza con "Bearer "
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response)
             return
         }
 
-        val jwtToken = authHeader.substring(7) // Extrae el token después de "Bearer "
+        val jwtToken = authHeader.substring(7)
         val nickname = tokenService.extractNickname(jwtToken)
 
         if (nickname != null && SecurityContextHolder.getContext().authentication == null) {
