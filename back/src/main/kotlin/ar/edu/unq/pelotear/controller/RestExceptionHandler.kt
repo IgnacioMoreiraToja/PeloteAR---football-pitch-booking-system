@@ -5,6 +5,7 @@ import ar.edu.unq.pelotear.errores.InvalidRefreshTokenException
 import ar.edu.unq.pelotear.errores.UserNotFoundException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.authentication.BadCredentialsException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ControllerAdvice
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -21,8 +22,13 @@ data class ApiError(
 @ControllerAdvice
 class RestExceptionHandler {
 
-    @ExceptionHandler(IllegalArgumentException::class, MethodArgumentNotValidException::class)
+    @ExceptionHandler(IllegalArgumentException::class)
     fun handleIllegalArgument(ex: IllegalArgumentException): ResponseEntity<ApiError> {
+        return buildErrorResponse(ex, HttpStatus.BAD_REQUEST)
+    }
+
+    @ExceptionHandler
+    fun handleMethodArgumentNotValidException(ex: MethodArgumentNotValidException): ResponseEntity<ApiError> {
         return buildErrorResponse(ex, HttpStatus.BAD_REQUEST)
     }
 
@@ -43,6 +49,11 @@ class RestExceptionHandler {
 
     @ExceptionHandler(UserNotFoundException::class)
     fun handleUserNotFound(ex: UserNotFoundException): ResponseEntity<ApiError> {
+        return buildErrorResponse(ex, HttpStatus.NOT_FOUND)
+    }
+
+    @ExceptionHandler
+    fun handleBadCredentials(ex: BadCredentialsException): ResponseEntity<ApiError> {
         return buildErrorResponse(ex, HttpStatus.NOT_FOUND)
     }
 
