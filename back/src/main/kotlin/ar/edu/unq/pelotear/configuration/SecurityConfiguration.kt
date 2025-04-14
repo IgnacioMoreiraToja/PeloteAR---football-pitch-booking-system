@@ -23,7 +23,7 @@ open class SecurityConfiguration(
         jwtAuthenticationFilter: JwtAuthenticationFilter
     ): DefaultSecurityFilterChain {
         return http.csrf{ it.disable()}
-            .cors { it.configurationSource { request ->
+            .cors { it.configurationSource {
                 val cors = CorsConfiguration()
                 cors.allowedOrigins = listOf("*")
                 cors.allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "OPTIONS")
