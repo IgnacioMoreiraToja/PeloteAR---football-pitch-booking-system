@@ -9,6 +9,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.web.DefaultSecurityFilterChain
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
+import org.springframework.web.cors.CorsConfiguration
 
 @Configuration
 @EnableWebSecurity
@@ -22,6 +23,15 @@ open class SecurityConfiguration(
         jwtAuthenticationFilter: JwtAuthenticationFilter
     ): DefaultSecurityFilterChain {
         return http.csrf{ it.disable()}
+            .cors { it.configurationSource { request ->
+                val cors = CorsConfiguration()
+                cors.allowedOrigins = listOf("*")
+                cors.allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                cors.allowedHeaders = listOf("*")
+                cors.allowCredentials = true
+                cors.maxAge = 3600L
+                cors
+            }}
             .authorizeHttpRequests{
                 it
                     .requestMatchers("/swagger-ui/**", "/v3/api-docs/**")
