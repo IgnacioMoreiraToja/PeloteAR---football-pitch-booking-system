@@ -28,7 +28,7 @@ open class SecurityConfiguration(
                 cors.allowedOrigins = listOf("*")
                 cors.allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 cors.allowedHeaders = listOf("*")
-                cors.allowCredentials = true
+                cors.allowCredentials = false
                 cors.maxAge = 3600L
                 cors
             }}
