@@ -2,7 +2,6 @@ package ar.edu.unq.pelotear.service.implementations
 
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.NicknameAlreadyExistsException
 import ar.edu.unq.pelotear.configuration.JwtProperties
-import ar.edu.unq.pelotear.controller.DTOs.CreateUserDTO
 import ar.edu.unq.pelotear.controller.DTOs.LoginUserDTO
 import ar.edu.unq.pelotear.errores.InvalidRefreshTokenException
 import ar.edu.unq.pelotear.model.RefreshToken
@@ -58,7 +57,7 @@ open class AuthenticationServiceImpl(
 
     override fun refreshToken(token: String): TokensWrapped {
         val nickname = tokenService.extractNickname(token)
-        val storedToken = refreshTokenService.findByToken(token)
+        val storedToken = refreshTokenService.findByFirstByToken(token)
             ?: throw InvalidRefreshTokenException()
 
         if (tokenService.isExpired(token) || storedToken.username != nickname)
@@ -68,8 +67,7 @@ open class AuthenticationServiceImpl(
         val newAccessToken = generateAccessToken(userDetails)
         val newRefreshToken = generateRefreshToken(userDetails)
 
-        refreshTokenService.saveAndUpdate(
-            token,
+        refreshTokenService.save(
             RefreshToken(
                 token = newRefreshToken,
                 username = nickname,

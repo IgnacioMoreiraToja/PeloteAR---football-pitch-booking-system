@@ -6,17 +6,28 @@ import java.time.Instant
 @Table(name = "refresh_tokens")
 class RefreshToken(
     @Id
-    val token: String,
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    val id: Long?,
+    @Column(name = "token")
+    var token: String,
 
     @Column(nullable = false)
-    val username: String,
+    var username: String,
 
     @Column(nullable = false)
-    val expirationDate: Instant
+    var expirationDate: Instant
 ) {
     constructor() : this(
+        id = null,
         token = "",
         username = "",
         expirationDate = Instant.now()
     )
-}
+
+        constructor(token: String, username: String, expirationDate: Instant) : this(
+            id = null,
+            token = token,
+            username = username,
+            expirationDate = expirationDate
+        )
+    }

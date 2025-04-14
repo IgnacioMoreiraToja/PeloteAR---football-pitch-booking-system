@@ -7,8 +7,8 @@ import java.time.Instant
 
 @Repository
 interface RefreshTokenRepository : JpaRepository<RefreshToken, String> {
-    fun findByToken(token: String): RefreshToken?
-    fun deleteByToken(token: String): Long
+
+    fun findFirstByTokenOrderByIdDesc(token: String): RefreshToken?
     fun deleteByExpirationDateBefore(date: Instant): Long
 
 }

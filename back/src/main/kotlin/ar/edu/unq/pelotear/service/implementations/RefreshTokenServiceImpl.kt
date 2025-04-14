@@ -12,16 +12,11 @@ open class RefreshTokenServiceImpl(
     private val refreshTokenRepository: RefreshTokenRepository
 ): RefreshTokenService {
 
-    override fun saveAndUpdate(token: String, refreshToken: RefreshToken) {
-        refreshTokenRepository.deleteByToken(token)
-        refreshTokenRepository.save(refreshToken)
-    }
-
     override fun save(refreshToken: RefreshToken) {
         refreshTokenRepository.save(refreshToken)
     }
 
-    override fun findByToken(token: String): RefreshToken? {
-        return refreshTokenRepository.findByToken(token)
+    override fun findByFirstByToken(token: String): RefreshToken? {
+        return refreshTokenRepository.findFirstByTokenOrderByIdDesc(token)
     }
 }
