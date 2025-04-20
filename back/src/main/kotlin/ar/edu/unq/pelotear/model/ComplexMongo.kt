@@ -1,23 +1,25 @@
 package ar.edu.unq.pelotear.model
 
-import com.mongodb.client.model.geojson.Point
-import com.mongodb.client.model.geojson.Position
 import org.springframework.data.annotation.Id
+import org.springframework.data.mongodb.core.geo.GeoJsonPoint
 import org.springframework.data.mongodb.core.mapping.Document
 
 @Document(collection = "complex_coordinates")
-class ComplexMongo(
-    @Id val id: String? = null,
-    val complexId: Long,
-    val coordinates: Point
+data class ComplexMongo(
+    @Id
+    val id: String? = null,      // Mongo seguirá generando ObjectId → String
+    val complexId: Long,         // Este es tu FK a Postgres
+    val location: GeoJsonPoint
 ) {
     constructor() : this(
-        complexId = 0,
-        coordinates = Point(Position(0.0, 0.0))
+        id = null,
+        complexId = 0L,
+        location = GeoJsonPoint(0.0, 0.0)
     )
 
     constructor(complexId: Long, latitude: Double, longitude: Double) : this(
+        id = null,
         complexId = complexId,
-        coordinates = Point(Position(longitude, latitude))
+        location = GeoJsonPoint(longitude, latitude)
     )
 }

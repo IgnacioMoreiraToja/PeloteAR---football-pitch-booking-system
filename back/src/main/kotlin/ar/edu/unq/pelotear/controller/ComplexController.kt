@@ -1,25 +1,28 @@
 package ar.edu.unq.pelotear.controller
 
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.service.implementations.ComplexServiceImpl
 import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
 import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
+import ar.edu.unq.pelotear.service.ComplexService
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
 
 @RestController
 @RequestMapping("/complexes")
 class ComplexController(
-    private val complexService: ComplexServiceImpl
+    private val complexService: ComplexService
 ) {
 
-    @PostMapping(consumes = ["multipart/form-data"])
+    @PostMapping
     @Operation(
         summary = "Create a new complex with image upload",
         description = "Receives complex info and an image file. Converts the image to base64 and stores it with the complex.",
@@ -33,31 +36,32 @@ class ComplexController(
                 )]
             ),
             ApiResponse(
+                responseCode = "401",
+                description = "Unauthorized",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
                 responseCode = "400",
                 description = "Invalid request data",
-                content = [Content(
-                    mediaType = "application/json",
-                    schema = Schema(implementation = String::class)
-                )]
+                content = [Content(schema = Schema(implementation = String::class))]
             ),
             ApiResponse(
                 responseCode = "500",
                 description = "Server error",
-                content = [Content(
-                    mediaType = "application/json",
-                    schema = Schema(implementation = String::class)
-                )]
+                content = [Content(schema = Schema(implementation = String::class))]
             )
         ]
     )
     fun createComplex(
         @RequestPart("data") @Valid complexDTO: ComplexDTO,
-        @RequestPart("image") imageFile: MultipartFile
+        @RequestPart("image") imageFile: MultipartFile,
+        @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<ComplexResponseDTO> {
-        val saved = complexService.createComplex(complexDTO, imageFile)
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved)
+        val response = complexService.createComplex(complexDTO, imageFile, userDetails)
+        return ResponseEntity.status(HttpStatus.CREATED).body(response)
     }
 
+    @GetMapping
     @Operation(
         summary = "Get all complexes",
         description = "Retrieves the list of all sports complexes.",
@@ -72,8 +76,36 @@ class ComplexController(
             )
         ]
     )
-    @GetMapping
     fun getAllComplexes(): List<ComplexResponseDTO> {
         return complexService.getAllComplexes()
+    }
+
+    @GetMapping("/near")
+    @Operation(
+        summary = "Get nearby complexes by location",
+        description = "Retrieves the list of complexes within a given radius (in km) around the specified latitude and longitude.",
+        responses = [
+            ApiResponse(
+                responseCode = "200",
+                description = "Nearby complexes retrieved successfully",
+                content = [Content(
+                    mediaType = "application/json",
+                    schema = Schema(implementation = ComplexResponseDTO::class)
+                )]
+            )
+        ]
+    )
+    fun getNearbyComplexes(
+        @Parameter(description = "Latitude of the search center", example = "-34.6037")
+        @RequestParam latitude: Double,
+
+        @Parameter(description = "Longitude of the search center", example = "-58.3816")
+        @RequestParam longitude: Double,
+
+        @Parameter(description = "Search radius in kilometers", example = "5.0")
+        @RequestParam(required = false, defaultValue = "5.0") radiusInKm: Double
+    ): ResponseEntity<List<ComplexResponseDTO>> {
+        val nearby = complexService.getNearbyComplexes(latitude, longitude, radiusInKm)
+        return ResponseEntity.ok(nearby)
     }
 }

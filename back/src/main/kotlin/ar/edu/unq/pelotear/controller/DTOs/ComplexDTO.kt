@@ -7,6 +7,6 @@ data class ComplexDTO(
     val latitude: Double,
     val longitude: Double,
     val telephone: String,
-    val openingHours: LocalTime,
-    val closingHours: LocalTime
+    val openingHours: String,
+    val closingHours: String
 )
