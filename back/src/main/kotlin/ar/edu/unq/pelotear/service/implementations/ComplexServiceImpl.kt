@@ -92,10 +92,13 @@ class ComplexServiceImpl(
 
         val nearbyMongo = complexMongoRepository.findByLocationNear(point, distance)
 
-        val ids = nearbyMongo.map { it.complexId }
+        val idsOrderedByDistance = nearbyMongo.map { it.complexId }
 
-        val postgresComplexes = complexPostgresRepository.findAllById(ids)
+        val postgresComplexesMap = complexPostgresRepository
+            .findAllById(idsOrderedByDistance)
+            .associateBy { it.id }
 
-        return postgresComplexes.map { it.toResponseDTO() }
+        return idsOrderedByDistance.mapNotNull { postgresComplexesMap[it] }
+            .map { it.toResponseDTO() }
     }
 }
