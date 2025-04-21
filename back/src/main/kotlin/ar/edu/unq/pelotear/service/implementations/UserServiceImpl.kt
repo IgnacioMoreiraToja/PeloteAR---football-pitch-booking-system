@@ -1,4 +1,4 @@
-package ar.edu.unq.pelotear.ar.edu.unq.pelotear.service.implementations
+package ar.edu.unq.pelotear.service.implementations
 
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.NicknameAlreadyExistsException
 import ar.edu.unq.pelotear.errores.UserNotFoundException

@@ -1,0 +1,12 @@
+package ar.edu.unq.pelotear.service
+
+import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
+import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
+import org.springframework.security.core.userdetails.UserDetails
+import org.springframework.web.multipart.MultipartFile
+
+interface ComplexService {
+    fun createComplex(complexDTO: ComplexDTO, imageFile: MultipartFile, userDetails: UserDetails): ComplexResponseDTO
+    fun getAllComplexes(): List<ComplexResponseDTO>
+    fun getNearbyComplexes(latitude: Double, longitude: Double, radiusInKm: Double): List<ComplexResponseDTO>
+}

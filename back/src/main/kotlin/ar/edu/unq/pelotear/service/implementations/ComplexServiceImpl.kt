@@ -1,0 +1,104 @@
+package ar.edu.unq.pelotear.service.implementations
+
+import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
+import ar.edu.unq.pelotear.model.ComplexPostgres
+import ar.edu.unq.pelotear.model.ComplexMongo
+import ar.edu.unq.pelotear.repositories.ComplexMongoRepository
+import ar.edu.unq.pelotear.repositories.ComplexPostgresRepository
+import ar.edu.unq.pelotear.service.ComplexService
+import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
+import ar.edu.unq.pelotear.repositories.UserRepository
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.data.geo.Distance
+import org.springframework.data.geo.Metrics
+import org.springframework.data.geo.Point
+import org.springframework.data.mongodb.core.geo.GeoJsonPoint
+import org.springframework.security.core.userdetails.UserDetails
+import org.springframework.stereotype.Service
+import org.springframework.web.multipart.MultipartFile
+import java.util.Base64
+
+@Service
+class ComplexServiceImpl(
+    @Autowired private val userService: UserServiceImpl,
+    @Autowired private val geocodingService: GeocodingServiceImpl,
+    @Autowired private val complexPostgresRepository: ComplexPostgresRepository,
+    @Autowired private val complexMongoRepository: ComplexMongoRepository,
+    @Autowired private val userRepository: UserRepository
+) : ComplexService {
+
+    override fun createComplex(
+        complexDTO: ComplexDTO,
+        imageFile: MultipartFile,
+        userDetails: UserDetails
+    ): ComplexResponseDTO {
+        val user = userService.findByNickname(userDetails.username)
+
+        val address = geocodingService.getAddressFromCoordinates(
+            complexDTO.latitude,
+            complexDTO.longitude
+        )
+
+        val base64Image = Base64.getEncoder().encodeToString(imageFile.bytes)
+
+        val complexPostgres = ComplexPostgres(
+            name = complexDTO.name,
+            image = base64Image,
+            address = address,
+            telephone = complexDTO.telephone,
+            openingHours = complexDTO.openingHours,
+            closingHours = complexDTO.closingHours,
+            owner = user
+        )
+
+        val savedPostgres = complexPostgresRepository.save(complexPostgres)
+
+        val point = GeoJsonPoint(complexDTO.longitude, complexDTO.latitude)
+        val complexMongo = ComplexMongo(
+            complexId = savedPostgres.id!!,
+            location = point
+        )
+        complexMongoRepository.save(complexMongo)
+
+        user.addComplex(complexPostgres)
+        userRepository.save(user)
+
+        return savedPostgres.toResponseDTO()
+    }
+
+    override fun getAllComplexes(): List<ComplexResponseDTO> {
+        return complexPostgresRepository.findAll().map { it.toResponseDTO() }
+    }
+
+    private fun ComplexPostgres.toResponseDTO(): ComplexResponseDTO {
+        return ComplexResponseDTO(
+            id = this.id,
+            name = this.name,
+            address = this.address,
+            telephone = this.telephone,
+            openingHours = this.openingHours,
+            closingHours = this.closingHours,
+            image = this.image
+        )
+    }
+
+    override fun getNearbyComplexes(
+        latitude: Double,
+        longitude: Double,
+        radiusInKm: Double
+    ): List<ComplexResponseDTO> {
+        val point = Point(longitude, latitude)
+        val distance = Distance(radiusInKm, Metrics.KILOMETERS)
+
+        val nearbyMongo = complexMongoRepository.findByLocationNear(point, distance)
+
+        val idsOrderedByDistance = nearbyMongo.map { it.complexId }
+
+        val postgresComplexesMap = complexPostgresRepository
+            .findAllById(idsOrderedByDistance)
+            .associateBy { it.id }
+
+        return idsOrderedByDistance.mapNotNull { postgresComplexesMap[it] }
+            .map { it.toResponseDTO() }
+    }
+}
