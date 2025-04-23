@@ -1,14 +1,6 @@
 package ar.edu.unq.pelotear.model
 
-import jakarta.persistence.Entity
-import jakarta.persistence.FetchType
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.Id
-import jakarta.persistence.JoinColumn
-import jakarta.persistence.ManyToOne
-import jakarta.persistence.Table
-import jakarta.persistence.Lob
-import jakarta.persistence.Column
+import jakarta.persistence.*
 
 @Entity
 @Table(name = "complex")
@@ -31,12 +23,15 @@ class ComplexPostgres(
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id")
-    var owner: User? = null
+    var owner: User? = null,
+
+    @OneToMany(fetch = FetchType.LAZY)
+    var pitches: MutableList<Pitch>
 ) {
 
-    constructor() : this("", "", "", "", "", "")
+    constructor() : this("", "", "", "", "", "", null)
 
-    constructor(name: String, image: String, address: String, telephone: String, openingHours: String, closingHours: String) :
+    constructor(name: String, image: String, address: String, telephone: String, openingHours: String, closingHours: String, owner: User?) :
             this(
                 id = null,
                 name = name,
@@ -44,6 +39,16 @@ class ComplexPostgres(
                 address = address,
                 telephone = telephone,
                 openingHours = openingHours,
-                closingHours = closingHours
+                closingHours = closingHours,
+                owner = owner,
+                pitches = mutableListOf()
             )
+
+    fun addPitch(pitch: Pitch) {
+        pitches.add(pitch)
+    }
+
+    fun removePitch(pitch: Pitch) {
+        pitches.remove(pitch)
+    }
 }

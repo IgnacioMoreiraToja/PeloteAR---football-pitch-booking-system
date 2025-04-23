@@ -1,6 +1,5 @@
 package ar.edu.unq.pelotear.model
 
-import org.example.ar.edu.unq.pelotear.model.User
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import kotlin.test.Test
@@ -12,7 +11,9 @@ class UserTest {
     fun setUp() {
         userPepon = User(
             id = 20310,
+            nickname = "test",
             name = "pepon",
+            lastname = "test2",
             email = "pepon@gmail.com",
             password = "test"
         )
