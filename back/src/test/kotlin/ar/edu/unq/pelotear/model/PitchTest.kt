@@ -16,7 +16,7 @@ class PitchTest {
         // Verificar valores por defecto
         assertEquals("", pitch.name)
         assertEquals(0.0, pitch.price)
-        assertEquals(0, pitch.playerCapacity)
+        assertEquals(5, pitch.playerCapacity)
         assertFalse(pitch.isIndoor)
         assertEquals(Surface.OTHER, pitch.surfaceType)
         assertEquals("", pitch.extraComments)

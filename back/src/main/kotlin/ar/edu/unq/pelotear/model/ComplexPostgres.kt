@@ -11,7 +11,7 @@ class ComplexPostgres(
 
     @Lob // Usamos @Lob para campos de tipo TEXT
     @Column(columnDefinition = "TEXT", nullable = false)
-    var image: String,  // Ahora 'image' puede contener textos largos (Base64, por ejemplo)
+    var image: String,
 
     var address: String, // Lo mismo para 'address'
 

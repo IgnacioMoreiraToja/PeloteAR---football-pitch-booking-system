@@ -12,19 +12,23 @@ class Pitch(
 
     var name: String = "",
 
-    var price: Double = 0.0,
+    @Lob
+    @Column(columnDefinition = "TEXT", nullable = false)
+    var image: String = "",
 
-    var playerCapacity: Int = 0,
-
-    var isIndoor: Boolean = false,
+    var playerCapacity: Int = 5,
 
     @Enumerated(EnumType.STRING)
     var surfaceType: Surface = Surface.OTHER,
+
+    var isIndoor: Boolean = false,
+
+    var price: Double = 0.0,
 
     var extraComments: String = ""
 ) {
     init {
         require(price >= 0) { "Price must be non-negative" }
-        require(playerCapacity in 3..11) { "Player capacity must be between 3 and 11" }
+        require(playerCapacity in 5..11) { "Player capacity must be between 5 and 11" }
     }
 }
