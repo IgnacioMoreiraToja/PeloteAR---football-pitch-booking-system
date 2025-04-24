@@ -19,7 +19,7 @@ import org.springframework.web.multipart.MultipartFile
 import java.util.Base64
 
 @Service
-class ComplexServiceImpl(
+open class ComplexServiceImpl(
     private val userService: UserServiceImpl,
     private val geocodingService: GeocodingServiceImpl,
     private val complexPostgresRepository: ComplexPostgresRepository,

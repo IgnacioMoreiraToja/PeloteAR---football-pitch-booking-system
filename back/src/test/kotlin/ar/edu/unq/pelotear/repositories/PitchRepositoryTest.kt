@@ -2,11 +2,14 @@ package ar.edu.unq.pelotear.repositories
 
 import ar.edu.unq.pelotear.model.Pitch
 import ar.edu.unq.pelotear.model.Surface
+import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
 import org.springframework.test.context.ActiveProfiles
+import org.testcontainers.junit.jupiter.Testcontainers
 
 @DataJpaTest
 @ActiveProfiles("test")
@@ -48,5 +51,11 @@ open class PitchRepositoryTest {
 
         val pitches = pitchRepository.findAll()
 
-        assertEquals(2, pitches.size) }
+        assertEquals(2, pitches.size)
+    }
+
+    @AfterEach
+    fun `delete all pitches`() {
+        pitchRepository.deleteAll()
+    }
 }
