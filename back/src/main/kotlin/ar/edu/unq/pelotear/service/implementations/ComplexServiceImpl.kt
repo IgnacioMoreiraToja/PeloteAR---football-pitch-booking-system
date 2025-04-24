@@ -20,11 +20,11 @@ import java.util.Base64
 
 @Service
 class ComplexServiceImpl(
-    @Autowired private val userService: UserServiceImpl,
-    @Autowired private val geocodingService: GeocodingServiceImpl,
-    @Autowired private val complexPostgresRepository: ComplexPostgresRepository,
-    @Autowired private val complexMongoRepository: ComplexMongoRepository,
-    @Autowired private val userRepository: UserRepository
+    private val userService: UserServiceImpl,
+    private val geocodingService: GeocodingServiceImpl,
+    private val complexPostgresRepository: ComplexPostgresRepository,
+    private val complexMongoRepository: ComplexMongoRepository,
+    private val userRepository: UserRepository
 ) : ComplexService {
 
     override fun createComplex(
