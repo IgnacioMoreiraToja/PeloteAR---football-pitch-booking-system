@@ -25,7 +25,11 @@ class ComplexPostgres(
     @JoinColumn(name = "owner_id")
     var owner: User? = null,
 
-    @OneToMany(fetch = FetchType.LAZY)
+    @OneToMany(
+        mappedBy = "complex",
+        fetch = FetchType.EAGER,
+        cascade = [CascadeType.ALL],
+        orphanRemoval = true)
     var pitches: MutableList<Pitch>
 ) {
 
@@ -45,10 +49,12 @@ class ComplexPostgres(
             )
 
     fun addPitch(pitch: Pitch) {
+        pitch.complex = this
         pitches.add(pitch)
     }
 
     fun removePitch(pitch: Pitch) {
+        pitch.complex = null
         pitches.remove(pitch)
     }
 }

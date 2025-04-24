@@ -25,7 +25,11 @@ class Pitch(
 
     var price: Double = 0.0,
 
-    var extraComments: String = ""
+    var extraComments: String = "",
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "complex_id", nullable = false)
+    var complex: ComplexPostgres? = null
 ) {
     init {
         require(price >= 0) { "Price must be non-negative" }
