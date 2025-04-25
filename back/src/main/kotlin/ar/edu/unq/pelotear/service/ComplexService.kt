@@ -9,4 +9,5 @@ interface ComplexService {
     fun createComplex(complexDTO: ComplexDTO, imageFile: MultipartFile, userDetails: UserDetails): ComplexResponseDTO
     fun getAllComplexes(): List<ComplexResponseDTO>
     fun getNearbyComplexes(latitude: Double, longitude: Double, radiusInKm: Double): List<ComplexResponseDTO>
+    fun getComplexesByOwner(ownerDetails: UserDetails): List<ComplexResponseDTO>
 }

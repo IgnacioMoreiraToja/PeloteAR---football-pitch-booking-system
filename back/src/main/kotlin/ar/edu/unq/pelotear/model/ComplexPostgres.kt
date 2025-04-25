@@ -1,6 +1,8 @@
 package ar.edu.unq.pelotear.model
 
 import jakarta.persistence.*
+import org.springframework.data.repository.cdi.Eager
+import jakarta.persistence.*
 
 @Entity
 @Table(name = "complex")

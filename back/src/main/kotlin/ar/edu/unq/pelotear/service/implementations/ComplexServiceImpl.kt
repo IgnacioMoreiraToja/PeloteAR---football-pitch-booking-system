@@ -7,6 +7,7 @@ import ar.edu.unq.pelotear.repositories.ComplexMongoRepository
 import ar.edu.unq.pelotear.repositories.ComplexPostgresRepository
 import ar.edu.unq.pelotear.service.ComplexService
 import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
+import ar.edu.unq.pelotear.errores.UserNotFoundException
 import ar.edu.unq.pelotear.repositories.UserRepository
 import ar.edu.unq.pelotear.service.GeocodingService
 import ar.edu.unq.pelotear.service.UserService
@@ -17,6 +18,7 @@ import org.springframework.data.geo.Point
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import java.util.Base64
 
@@ -103,5 +105,11 @@ open class ComplexServiceImpl(
 
         return idsOrderedByDistance.mapNotNull { postgresComplexesMap[it] }
             .map { it.toResponseDTO() }
+    }
+
+    override fun getComplexesByOwner(ownerDetails: UserDetails): List<ComplexResponseDTO> {
+        val owner = userService.findByNickname(ownerDetails.username)
+        val complexes = complexPostgresRepository.getAllByOwnerIs(owner)
+        return complexes.map { it.toResponseDTO() }
     }
 }

@@ -108,4 +108,31 @@ class ComplexController(
         val nearby = complexService.getNearbyComplexes(latitude, longitude, radiusInKm)
         return ResponseEntity.ok(nearby)
     }
+
+    @GetMapping("/owner")
+    @Operation(
+        summary = "Get complexes by owner ID",
+        description = "Retrieves the list of complexes owned by a specific user.",
+        responses = [
+            ApiResponse(
+                responseCode = "200",
+                description = "Complexes retrieved successfully",
+                content = [Content(
+                    mediaType = "application/json",
+                    schema = Schema(implementation = ComplexResponseDTO::class)
+                )]
+            ),
+            ApiResponse(
+                responseCode = "404",
+                description = "Owner not found",
+                content = [Content(schema = Schema(implementation = String::class))]
+            )
+        ]
+    )
+    fun getComplexesByOwner(
+        @AuthenticationPrincipal userDetails: UserDetails
+    ): ResponseEntity<List<ComplexResponseDTO>> {
+        val complexes = complexService.getComplexesByOwner(userDetails)
+        return ResponseEntity.ok(complexes)
+    }
 }
