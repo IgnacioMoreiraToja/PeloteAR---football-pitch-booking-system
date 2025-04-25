@@ -1,11 +1,10 @@
 package ar.edu.unq.pelotear.service.implementations
 
 import ar.edu.unq.pelotear.service.GeocodingService
-import java.net.HttpURLConnection
-import java.net.URL
-import java.io.InputStreamReader
 import com.google.gson.JsonParser
 import org.springframework.stereotype.Service
+import java.net.HttpURLConnection
+import java.net.URL
 
 @Service
 class GeocodingServiceImpl : GeocodingService {
