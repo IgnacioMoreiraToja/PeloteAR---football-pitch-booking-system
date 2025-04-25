@@ -1,0 +1,82 @@
+package ar.edu.unq.pelotear.ar.edu.unq.pelotear.controller
+
+import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
+import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
+import ar.edu.unq.pelotear.controller.DTOs.CreatePitchDTO
+import ar.edu.unq.pelotear.controller.DTOs.PitchDTO
+import ar.edu.unq.pelotear.model.Pitch
+import ar.edu.unq.pelotear.service.PitchService
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.media.Content
+import io.swagger.v3.oas.annotations.media.Schema
+import io.swagger.v3.oas.annotations.responses.ApiResponse
+import jakarta.validation.Valid
+import org.springframework.http.ResponseEntity
+import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.security.core.userdetails.UserDetails
+import org.springframework.web.bind.annotation.*
+import org.springframework.web.multipart.MultipartFile
+
+@RestController
+@RequestMapping("/pitch")
+class PitchController(
+    val pitchService: PitchService
+) {
+
+    @PostMapping
+    @Operation(
+        summary = "Create a new pitch with image for a complex",
+        description = "Receives pitch info, a complex and an image file. Converts the image to base64 and stores it with the pitch.",
+        responses = [
+            ApiResponse(
+                responseCode = "201",
+                description = "Pitch created successfully",
+                content = [Content(
+                    mediaType = "application/json",
+                    schema = Schema(implementation = ComplexResponseDTO::class)
+                )]
+            ),
+            ApiResponse(
+                responseCode = "401",
+                description = "Unauthorized",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "400",
+                description = "Invalid request data",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "404",
+                description = "User or Complex not found",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "500",
+                description = "Server error",
+                content = [Content(schema = Schema(implementation = String::class))]
+            )
+        ]
+    )
+    fun createPitch(@RequestPart("data") @Valid createPitch: CreatePitchDTO,
+                    @RequestPart("image") imageFile: MultipartFile,
+                    @AuthenticationPrincipal userDetails: UserDetails
+    ): ResponseEntity<PitchDTO> {
+        val pitch = pitchService.createPitch(createPitch, imageFile, userDetails)
+        return ResponseEntity.ok(pitch.toDTO())
+    }
+
+    private fun Pitch.toDTO(): PitchDTO {
+        return PitchDTO(
+            complexId = this.complex?.id!!,
+            id = this.id!!,
+            name = this.name,
+            image = this.image,
+            playerCapacity = this.playerCapacity,
+            surfaceType = this.surfaceType,
+            isIndoor = this.isIndoor,
+            price = this.price,
+            extraComments = this.extraComments,
+        )
+    }
+}
