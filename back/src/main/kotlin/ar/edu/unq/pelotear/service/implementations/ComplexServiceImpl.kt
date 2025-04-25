@@ -8,7 +8,9 @@ import ar.edu.unq.pelotear.repositories.ComplexPostgresRepository
 import ar.edu.unq.pelotear.service.ComplexService
 import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
 import ar.edu.unq.pelotear.repositories.UserRepository
-import org.springframework.beans.factory.annotation.Autowired
+import ar.edu.unq.pelotear.service.GeocodingService
+import ar.edu.unq.pelotear.service.UserService
+import jakarta.transaction.Transactional
 import org.springframework.data.geo.Distance
 import org.springframework.data.geo.Metrics
 import org.springframework.data.geo.Point
@@ -19,9 +21,10 @@ import org.springframework.web.multipart.MultipartFile
 import java.util.Base64
 
 @Service
+@Transactional
 open class ComplexServiceImpl(
-    private val userService: UserServiceImpl,
-    private val geocodingService: GeocodingServiceImpl,
+    private val userService: UserService,
+    private val geocodingService: GeocodingService,
     private val complexPostgresRepository: ComplexPostgresRepository,
     private val complexMongoRepository: ComplexMongoRepository,
     private val userRepository: UserRepository
