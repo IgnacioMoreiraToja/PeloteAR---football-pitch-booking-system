@@ -3,16 +3,14 @@ package ar.edu.unq.pelotear.service
 import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
 import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
 import ar.edu.unq.pelotear.controller.DTOs.CreatePitchDTO
+import ar.edu.unq.pelotear.errores.UserNotFoundException
 import ar.edu.unq.pelotear.model.Surface
 import ar.edu.unq.pelotear.model.User
 import ar.edu.unq.pelotear.repositories.ComplexMongoRepository
 import ar.edu.unq.pelotear.repositories.ComplexPostgresRepository
 import ar.edu.unq.pelotear.repositories.PitchRepository
 import ar.edu.unq.pelotear.repositories.UserRepository
-import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.BeforeAll
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.*
 import org.mockito.Mockito.`when`
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -83,7 +81,7 @@ class ComplexServiceImplTest {
     private lateinit var complex1: ComplexDTO
     private lateinit var complex2: ComplexDTO
     private lateinit var user1: User
-    private lateinit var user2: User
+    private lateinit var nonPersistedUser: User
     private lateinit var file: MultipartFile
     private lateinit var userDetails1: org.springframework.security.core.userdetails.UserDetails
     private lateinit var createPitch: CreatePitchDTO
@@ -114,7 +112,7 @@ class ComplexServiceImplTest {
             email = "john.doe92@example.com",
             password = "securePassword123"
         )
-        user2 = User(
+        nonPersistedUser = User(
             nickname = "another",
             name = "John",
             lastname = "Doe",
@@ -174,6 +172,11 @@ class ComplexServiceImplTest {
         pitchService.createPitch(createPitch, file, userDetails1)
         val complexes: List<ComplexResponseDTO> = complexService.getComplexesByOwner(userDetails1)
         assertTrue(complexes.map { it.pitches }.isNotEmpty())
+    }
+
+    @Test
+    fun `devolver canchas de un usuario inexistente`() {
+        assertThrows<UserNotFoundException> { complexService.getComplexesByOwner(userDetailsOf(nonPersistedUser)) }
     }
 
     @AfterEach

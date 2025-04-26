@@ -83,7 +83,7 @@ open class PitchServiceImplTest {
     private lateinit var complex1: ComplexDTO
     private lateinit var complex2: ComplexDTO
     private lateinit var user1: User
-    private lateinit var user2: User
+    private lateinit var nonPersistedUser: User
     private lateinit var file: MultipartFile
     private lateinit var userDetails1: org.springframework.security.core.userdetails.UserDetails
     private lateinit var createPitch: CreatePitchDTO
@@ -115,7 +115,7 @@ open class PitchServiceImplTest {
             email = "john.doe92@example.com",
             password = "securePassword123"
         )
-        user2 = User(
+        nonPersistedUser = User(
             nickname = "another",
             name = "John",
             lastname = "Doe",
@@ -184,7 +184,7 @@ open class PitchServiceImplTest {
 
     @Test
     fun `crear cancha de un usuario inexistente`() {
-        assertThrows<UserNotFoundException> { pitchService.createPitch(createPitch, file, userDetailsOf(user2)) }
+        assertThrows<UserNotFoundException> { pitchService.createPitch(createPitch, file, userDetailsOf(nonPersistedUser)) }
     }
 
     @Test
