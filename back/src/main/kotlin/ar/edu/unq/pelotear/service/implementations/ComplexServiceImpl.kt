@@ -1,15 +1,15 @@
 package ar.edu.unq.pelotear.service.implementations
 
+import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
 import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
-import ar.edu.unq.pelotear.model.ComplexPostgres
 import ar.edu.unq.pelotear.model.ComplexMongo
+import ar.edu.unq.pelotear.model.ComplexPostgres
 import ar.edu.unq.pelotear.repositories.ComplexMongoRepository
 import ar.edu.unq.pelotear.repositories.ComplexPostgresRepository
-import ar.edu.unq.pelotear.service.ComplexService
-import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
-import ar.edu.unq.pelotear.errores.UserNotFoundException
 import ar.edu.unq.pelotear.repositories.UserRepository
-import org.springframework.beans.factory.annotation.Autowired
+import ar.edu.unq.pelotear.service.ComplexService
+import ar.edu.unq.pelotear.service.GeocodingService
+import ar.edu.unq.pelotear.service.UserService
 import org.springframework.data.geo.Distance
 import org.springframework.data.geo.Metrics
 import org.springframework.data.geo.Point
@@ -18,16 +18,16 @@ import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
-import java.util.Base64
+import java.util.*
 
 @Service
 @Transactional
 open class ComplexServiceImpl(
-    @Autowired private val userService: UserServiceImpl,
-    @Autowired private val geocodingService: GeocodingServiceImpl,
-    @Autowired private val complexPostgresRepository: ComplexPostgresRepository,
-    @Autowired private val complexMongoRepository: ComplexMongoRepository,
-    @Autowired private val userRepository: UserRepository
+    private val userService: UserService,
+    private val geocodingService: GeocodingService,
+    private val complexPostgresRepository: ComplexPostgresRepository,
+    private val complexMongoRepository: ComplexMongoRepository,
+    private val userRepository: UserRepository
 ) : ComplexService {
 
     override fun createComplex(

@@ -1,7 +1,6 @@
 package ar.edu.unq.pelotear.model
 
 import jakarta.persistence.*
-import org.springframework.data.repository.cdi.Eager
 
 @Entity
 @Table(name = "complex")
@@ -12,7 +11,7 @@ class ComplexPostgres(
 
     @Lob // Usamos @Lob para campos de tipo TEXT
     @Column(columnDefinition = "TEXT", nullable = false)
-    var image: String,  // Ahora 'image' puede contener textos largos (Base64, por ejemplo)
+    var image: String,
 
     var address: String, // Lo mismo para 'address'
 
@@ -24,12 +23,19 @@ class ComplexPostgres(
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id")
-    var owner: User? = null
+    var owner: User? = null,
+
+    @OneToMany(
+        mappedBy = "complex",
+        fetch = FetchType.EAGER,
+        cascade = [CascadeType.ALL],
+        orphanRemoval = true)
+    var pitches: MutableList<Pitch>
 ) {
 
-    constructor() : this("", "", "", "", "", "")
+    constructor() : this("", "", "", "", "", "", null)
 
-    constructor(name: String, image: String, address: String, telephone: String, openingHours: String, closingHours: String) :
+    constructor(name: String, image: String, address: String, telephone: String, openingHours: String, closingHours: String, owner: User?) :
             this(
                 id = null,
                 name = name,
@@ -37,6 +43,18 @@ class ComplexPostgres(
                 address = address,
                 telephone = telephone,
                 openingHours = openingHours,
-                closingHours = closingHours
+                closingHours = closingHours,
+                owner = owner,
+                pitches = mutableListOf()
             )
+
+    fun addPitch(pitch: Pitch) {
+        pitch.complex = this
+        pitches.add(pitch)
+    }
+
+    fun removePitch(pitch: Pitch) {
+        pitch.complex = null
+        pitches.remove(pitch)
+    }
 }

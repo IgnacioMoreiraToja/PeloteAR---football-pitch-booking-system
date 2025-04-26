@@ -2,6 +2,7 @@ package ar.edu.unq.pelotear.controller
 
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.NicknameAlreadyExistsException
 import ar.edu.unq.pelotear.errores.InvalidRefreshTokenException
+import ar.edu.unq.pelotear.errores.PitchNotFoundException
 import ar.edu.unq.pelotear.errores.UserNotFoundException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -49,6 +50,11 @@ class RestExceptionHandler {
 
     @ExceptionHandler(UserNotFoundException::class)
     fun handleUserNotFound(ex: UserNotFoundException): ResponseEntity<ApiError> {
+        return buildErrorResponse(ex, HttpStatus.NOT_FOUND)
+    }
+
+    @ExceptionHandler(PitchNotFoundException::class)
+    fun handlePitchNotFound(ex: PitchNotFoundException): ResponseEntity<ApiError> {
         return buildErrorResponse(ex, HttpStatus.NOT_FOUND)
     }
 

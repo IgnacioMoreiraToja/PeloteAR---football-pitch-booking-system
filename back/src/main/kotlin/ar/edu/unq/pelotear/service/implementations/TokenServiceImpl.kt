@@ -1,7 +1,6 @@
 package ar.edu.unq.pelotear.service.implementations
 
 import ar.edu.unq.pelotear.configuration.JwtProperties
-import ar.edu.unq.pelotear.repositories.RefreshTokenRepository
 import ar.edu.unq.pelotear.service.TokenService
 import io.jsonwebtoken.Claims
 import io.jsonwebtoken.Jwts

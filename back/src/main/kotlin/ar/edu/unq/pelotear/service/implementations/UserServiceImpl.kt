@@ -2,8 +2,8 @@ package ar.edu.unq.pelotear.service.implementations
 
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.NicknameAlreadyExistsException
 import ar.edu.unq.pelotear.errores.UserNotFoundException
-import ar.edu.unq.pelotear.repositories.UserRepository
 import ar.edu.unq.pelotear.model.User
+import ar.edu.unq.pelotear.repositories.UserRepository
 import ar.edu.unq.pelotear.service.UserService
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
