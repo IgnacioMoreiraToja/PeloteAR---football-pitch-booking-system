@@ -20,7 +20,6 @@ import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
-import org.springframework.test.context.TestPropertySource
 import org.springframework.web.multipart.MultipartFile
 import org.testcontainers.containers.MongoDBContainer
 import org.testcontainers.containers.PostgreSQLContainer
@@ -32,7 +31,6 @@ typealias UserDetails = org.springframework.security.core.userdetails.User
 @Testcontainers
 @SpringBootTest
 @ActiveProfiles("test")
-@TestPropertySource(properties = ["google.api.key=default-api-key"])
 open class PitchServiceImplTest {
     companion object {
         @Container

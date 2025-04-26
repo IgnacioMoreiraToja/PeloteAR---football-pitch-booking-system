@@ -7,5 +7,6 @@ data class ComplexResponseDTO(
     val image: String,
     val telephone: String,
     val openingHours: String,
-    val closingHours: String
+    val closingHours: String,
+    val pitches: List<PitchDTO>,
 )

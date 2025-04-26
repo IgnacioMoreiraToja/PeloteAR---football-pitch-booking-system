@@ -2,6 +2,7 @@ package ar.edu.unq.pelotear.service.implementations
 
 import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
 import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
+import ar.edu.unq.pelotear.controller.DTOs.PitchDTO
 import ar.edu.unq.pelotear.model.ComplexMongo
 import ar.edu.unq.pelotear.model.ComplexPostgres
 import ar.edu.unq.pelotear.repositories.ComplexMongoRepository
@@ -73,18 +74,6 @@ open class ComplexServiceImpl(
         return complexPostgresRepository.findAll().map { it.toResponseDTO() }
     }
 
-    private fun ComplexPostgres.toResponseDTO(): ComplexResponseDTO {
-        return ComplexResponseDTO(
-            id = this.id,
-            name = this.name,
-            address = this.address,
-            telephone = this.telephone,
-            openingHours = this.openingHours,
-            closingHours = this.closingHours,
-            image = this.image
-        )
-    }
-
     override fun getNearbyComplexes(
         latitude: Double,
         longitude: Double,
@@ -109,5 +98,18 @@ open class ComplexServiceImpl(
         val owner = userService.findByNickname(ownerDetails.username)
         val complexes = complexPostgresRepository.getAllByOwnerIs(owner)
         return complexes.map { it.toResponseDTO() }
+    }
+
+    private fun ComplexPostgres.toResponseDTO(): ComplexResponseDTO {
+        return ComplexResponseDTO(
+            id = this.id,
+            name = this.name,
+            address = this.address,
+            telephone = this.telephone,
+            openingHours = this.openingHours,
+            closingHours = this.closingHours,
+            image = this.image,
+            pitches = this.pitches.map { PitchDTO.fromModel(it) }
+        )
     }
 }
