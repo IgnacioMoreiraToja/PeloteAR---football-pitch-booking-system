@@ -1,8 +1,10 @@
 package ar.edu.unq.pelotear.service
 
+import ar.edu.unq.pelotear.ar.edu.unq.pelotear.controller.DTOs.UpdatePitchDTO
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.ComplexNotFoundException
 import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
-import ar.edu.unq.pelotear.controller.DTOs.CreatePitchDTO
+import ar.edu.unq.pelotear.controller.DTOs.PitchRequestDTO
+import ar.edu.unq.pelotear.errores.PitchNotFoundException
 import ar.edu.unq.pelotear.errores.UserNotFoundException
 import ar.edu.unq.pelotear.model.Surface
 import ar.edu.unq.pelotear.model.User
@@ -86,10 +88,10 @@ open class PitchServiceImplTest {
     private lateinit var nonPersistedUser: User
     private lateinit var file: MultipartFile
     private lateinit var userDetails1: org.springframework.security.core.userdetails.UserDetails
-    private lateinit var createPitch: CreatePitchDTO
-    private lateinit var createPitch2: CreatePitchDTO
-    private lateinit var createPitch3: CreatePitchDTO
-
+    private lateinit var createPitch: PitchRequestDTO
+    private lateinit var createPitch2: PitchRequestDTO
+    private lateinit var createPitch3: PitchRequestDTO
+    private lateinit var updatePitch: UpdatePitchDTO
     @BeforeEach
     fun `set up`() {
         complex1 = ComplexDTO(
@@ -144,7 +146,7 @@ open class PitchServiceImplTest {
             file,
             userDetails1
         )
-        createPitch = CreatePitchDTO(
+        createPitch = PitchRequestDTO(
             complexCreado.id!!,
             name = "La canchita",
             playerCapacity = 5,
@@ -153,7 +155,7 @@ open class PitchServiceImplTest {
             price = 30000.00,
             extraComments = "Iluminacion led"
         )
-        createPitch2 = CreatePitchDTO(
+        createPitch2 = PitchRequestDTO(
             complex2Creado.id!!,
             name = "La segunda canchita",
             playerCapacity = 11,
@@ -162,7 +164,7 @@ open class PitchServiceImplTest {
             price = 30000.00,
             extraComments = ""
         )
-         createPitch3 = CreatePitchDTO(
+         createPitch3 = PitchRequestDTO(
              123123123L,
              name = "La segunda canchita",
              playerCapacity = 11,
@@ -171,6 +173,12 @@ open class PitchServiceImplTest {
              price = 30000.00,
              extraComments = ""
          )
+        updatePitch = UpdatePitchDTO(name = "El nuevo nombre",
+            playerCapacity = 11,
+            surfaceType = Surface.PARQUET,
+            isIndoor = true,
+            price = 30.00,
+            extraComments = "Nuevos datos")
     }
 
     @Test
@@ -192,6 +200,51 @@ open class PitchServiceImplTest {
         assertThrows<ComplexNotFoundException> { pitchService.createPitch(createPitch3, file, userDetails1)  }
     }
 
+    @Test
+    fun `crear cancha y modificarla cambia sus datos`() {
+        val pitch = pitchService.createPitch(createPitch, file, userDetails1)
+
+        val updatedPitch = pitchService.updatePitch(pitch.complex?.id!!, pitch.id!!, updatePitch, null, userDetails1)
+        assertEquals("El nuevo nombre", updatedPitch.name)
+        assertEquals(11, updatedPitch.playerCapacity)
+        assertEquals(Surface.PARQUET, updatedPitch.surfaceType)
+        assertEquals(true, updatedPitch.isIndoor)
+        assertEquals(30.00, updatedPitch.price)
+        assertEquals("Nuevos datos", updatedPitch.extraComments)
+    }
+
+    @Test
+    fun `modificar cancha con complejo invalido`() {
+        assertThrows<ComplexNotFoundException> {
+            pitchService.updatePitch(
+                12321032193L,
+                12312L, updatePitch,
+                null,
+                userDetails1)
+        }
+    }
+
+    @Test
+    fun `modificar cancha con usuario invalido`() {
+        assertThrows<UserNotFoundException> {
+            pitchService.updatePitch(
+                createPitch3.complexID,
+                12312L,
+                updatePitch,
+                null,
+                userDetailsOf(user2))  }
+    }
+
+    @Test
+    fun `modificar cancha invalida`() {
+        assertThrows<PitchNotFoundException> {
+            pitchService.updatePitch(
+                createPitch2.complexID,
+                12312L,
+                updatePitch,
+                null,
+                userDetails1)  }
+    }
     @AfterEach
     fun `delete All`() {
         pitchRepository.deleteAll()
