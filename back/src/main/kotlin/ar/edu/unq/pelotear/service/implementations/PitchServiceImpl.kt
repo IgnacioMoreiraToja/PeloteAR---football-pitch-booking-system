@@ -1,11 +1,11 @@
 package ar.edu.unq.pelotear.service.implementations
 
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.ComplexNotFoundException
-import ar.edu.unq.pelotear.controller.DTOs.CreatePitchDTO
+import ar.edu.unq.pelotear.ar.edu.unq.pelotear.controller.DTOs.UpdatePitchDTO
+import ar.edu.unq.pelotear.controller.DTOs.PitchRequestDTO
 import ar.edu.unq.pelotear.errores.PitchNotFoundException
 import ar.edu.unq.pelotear.model.Pitch
-import ar.edu.unq.pelotear.repositories.ComplexPostgresRepository
 import ar.edu.unq.pelotear.repositories.PitchRepository
+import ar.edu.unq.pelotear.service.ComplexService
 import ar.edu.unq.pelotear.service.PitchService
 import ar.edu.unq.pelotear.service.UserService
 import jakarta.transaction.Transactional
@@ -17,17 +17,16 @@ import java.util.*
 @Service
 @Transactional
 open class PitchServiceImpl(
-    private val complexRepository: ComplexPostgresRepository,
+    private val complexService: ComplexService,
     private val pitchRepository: PitchRepository,
     private val userService: UserService
 ): PitchService {
 
-    override fun createPitch(pitchDTO: CreatePitchDTO, imageFile: MultipartFile, userDetails: UserDetails): Pitch {
+    override fun createPitch(pitchDTO: PitchRequestDTO, imageFile: MultipartFile, userDetails: UserDetails): Pitch {
         val user = userService.findByNickname(userDetails.username)
 
         val complex = user.id!!.let {
-            complexRepository.findByIdAndOwnerId(pitchDTO.complexID, it)
-                .orElseThrow{ComplexNotFoundException()}
+            complexService.findByIdAndOwnerId(pitchDTO.complexID, it)
         }
 
         val base64Image = imageFile.toBase64()
@@ -45,7 +44,28 @@ open class PitchServiceImpl(
     override fun getAllPitches(): List<Pitch> =
         pitchRepository.findAll()
 
-    private fun CreatePitchDTO.toModel(imageString: String): Pitch =
+    override fun updatePitch(complexId: Long, pitchId: Long, pitchDTO: UpdatePitchDTO, imageFile: MultipartFile?, userDetails: UserDetails): Pitch {
+        val user = userService.findByNickname(userDetails.username)
+        val complex = complexService.findByIdAndOwnerId(complexId, user.id!!)
+
+        var pitch = this.getPitchById(complexId, pitchId)
+        pitch.apply {
+            name = pitchDTO.name
+            playerCapacity = pitchDTO.playerCapacity
+            price = pitchDTO.price
+            surfaceType = pitchDTO.surfaceType
+            isIndoor = pitchDTO.isIndoor
+            extraComments = pitchDTO.extraComments
+        }
+
+        if (imageFile != null && !imageFile.isEmpty) {
+            pitch.image = imageFile.toBase64()
+        }
+
+        return pitchRepository.save(pitch)
+    }
+
+    private fun PitchRequestDTO.toModel(imageString: String): Pitch =
         Pitch(
             name = this.name,
             playerCapacity = this.playerCapacity,

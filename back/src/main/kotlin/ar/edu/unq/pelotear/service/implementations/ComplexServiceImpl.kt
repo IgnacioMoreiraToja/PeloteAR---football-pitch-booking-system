@@ -1,5 +1,6 @@
 package ar.edu.unq.pelotear.service.implementations
 
+import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.ComplexNotFoundException
 import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
 import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
 import ar.edu.unq.pelotear.model.ComplexMongo
@@ -103,6 +104,11 @@ open class ComplexServiceImpl(
 
         return idsOrderedByDistance.mapNotNull { postgresComplexesMap[it] }
             .map { it.toResponseDTO() }
+    }
+
+    override fun findByIdAndOwnerId(complexId: Long, ownerId: Long): ComplexPostgres {
+        return complexPostgresRepository.findByIdAndOwnerId(complexId, ownerId)
+            .orElseThrow{ ComplexNotFoundException() }
     }
 
     override fun getComplexesByOwner(ownerDetails: UserDetails): List<ComplexResponseDTO> {

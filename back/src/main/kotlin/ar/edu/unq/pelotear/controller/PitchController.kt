@@ -1,7 +1,7 @@
 package ar.edu.unq.pelotear.ar.edu.unq.pelotear.controller
 
 import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
-import ar.edu.unq.pelotear.controller.DTOs.CreatePitchDTO
+import ar.edu.unq.pelotear.controller.DTOs.PitchRequestDTO
 import ar.edu.unq.pelotear.controller.DTOs.PitchDTO
 import ar.edu.unq.pelotear.model.Pitch
 import ar.edu.unq.pelotear.service.PitchService
@@ -60,7 +60,7 @@ class PitchController(
             )
         ]
     )
-    fun createPitch(@RequestPart("data") @Valid createPitch: CreatePitchDTO,
+    fun createPitch(@RequestPart("data") @Valid createPitch: PitchRequestDTO,
                     @RequestPart("image") imageFile: MultipartFile,
                     @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<PitchDTO> {
