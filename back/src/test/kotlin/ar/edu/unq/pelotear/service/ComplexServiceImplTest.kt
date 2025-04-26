@@ -175,10 +175,16 @@ class ComplexServiceImplTest {
     }
 
     @Test
-    fun `devolver canchas de un usuario inexistente`() {
+    fun `devolver complejos de un usuario inexistente`() {
         assertThrows<UserNotFoundException> { complexService.getComplexesByOwner(userDetailsOf(nonPersistedUser)) }
     }
 
+    @Test
+    fun `devolver complejos para un usuario que no creo ninguno`() {
+        userService.createUser(nonPersistedUser)
+        val complexes = complexService.getComplexesByOwner(userDetailsOf(nonPersistedUser))
+        assertTrue(complexes.isEmpty())
+    }
     @AfterEach
     fun `eliminar todo`() {
         pitchRepository.deleteAll()
