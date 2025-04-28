@@ -3,7 +3,10 @@ package ar.edu.unq.pelotear.model
 import jakarta.persistence.*
 
 @Entity
-@Table(name = "pitch")
+@Table(name = "pitch",
+    uniqueConstraints = [
+        UniqueConstraint(columnNames = ["complex_id", "name"])
+    ])
 class Pitch(
 
     @Id

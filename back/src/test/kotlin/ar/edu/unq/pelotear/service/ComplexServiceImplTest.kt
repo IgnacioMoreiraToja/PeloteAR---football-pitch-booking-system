@@ -2,7 +2,7 @@ package ar.edu.unq.pelotear.service
 
 import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
 import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
-import ar.edu.unq.pelotear.controller.DTOs.CreatePitchDTO
+import ar.edu.unq.pelotear.controller.DTOs.PitchRequestDTO
 import ar.edu.unq.pelotear.errores.UserNotFoundException
 import ar.edu.unq.pelotear.model.Surface
 import ar.edu.unq.pelotear.model.User
@@ -84,8 +84,8 @@ class ComplexServiceImplTest {
     private lateinit var nonPersistedUser: User
     private lateinit var file: MultipartFile
     private lateinit var userDetails1: org.springframework.security.core.userdetails.UserDetails
-    private lateinit var createPitch: CreatePitchDTO
-    private lateinit var createPitch2: CreatePitchDTO
+    private lateinit var createPitch: PitchRequestDTO
+    private lateinit var createPitch2: PitchRequestDTO
 
     @BeforeEach
     fun `set up`() {
@@ -141,7 +141,7 @@ class ComplexServiceImplTest {
             file,
             userDetails1
         )
-        createPitch = CreatePitchDTO(
+        createPitch = PitchRequestDTO(
             complexCreado.id!!,
             name = "La canchita",
             playerCapacity = 5,
@@ -150,7 +150,7 @@ class ComplexServiceImplTest {
             price = 30000.00,
             extraComments = "Iluminacion led"
         )
-        createPitch2 = CreatePitchDTO(
+        createPitch2 = PitchRequestDTO(
             complex2Creado.id!!,
             name = "La segunda canchita",
             playerCapacity = 11,

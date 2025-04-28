@@ -18,6 +18,7 @@ import org.mockito.Mockito.`when`
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.mock.mockito.MockBean
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
@@ -201,6 +202,10 @@ open class PitchServiceImplTest {
     }
 
     @Test
+    fun `crear cancha con nombre repetido`() {
+        pitchService.createPitch(createPitch, file, userDetails1)
+        assertThrows<DataIntegrityViolationException> { pitchService.createPitch(createPitch, file, userDetails1) } }
+    @Test
     fun `crear cancha y modificarla cambia sus datos`() {
         val pitch = pitchService.createPitch(createPitch, file, userDetails1)
 
@@ -232,7 +237,7 @@ open class PitchServiceImplTest {
                 12312L,
                 updatePitch,
                 null,
-                userDetailsOf(user2))  }
+                userDetailsOf(nonPersistedUser))  }
     }
 
     @Test
