@@ -6,12 +6,16 @@ import org.springframework.security.crypto.password.PasswordEncoder
 @Entity
 @Table(name = "users")
 class User(
-    @Id @GeneratedValue val id: Long? = null,
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long? = null,
     var nickname: String,
     var name: String,
     var lastname: String,
     var email: String,
     var password: String,
+
+    @OneToMany(mappedBy = "user", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
+    val matches: MutableList<Match> = mutableListOf(),
 
     @OneToMany(mappedBy = "owner", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
     val complexes: MutableList<ComplexPostgres> = mutableListOf()
