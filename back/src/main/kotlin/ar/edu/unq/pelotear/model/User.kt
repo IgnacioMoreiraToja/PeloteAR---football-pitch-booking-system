@@ -1,5 +1,6 @@
 package ar.edu.unq.pelotear.model
 
+
 import jakarta.persistence.*
 import org.springframework.security.crypto.password.PasswordEncoder
 
@@ -14,8 +15,15 @@ class User(
     var password: String,
 
     @OneToMany(mappedBy = "owner", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
-    val complexes: MutableList<ComplexPostgres> = mutableListOf()
-) {
+    val complexes: MutableList<ComplexPostgres> = mutableListOf(),
+
+    @OneToMany(mappedBy = "player", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
+    val matches: MutableList<Match> = mutableListOf()
+
+
+)
+
+{
 
     constructor() : this(null, "", "", "", "", "")
 
@@ -40,5 +48,9 @@ class User(
 
     fun addComplex(complex: ComplexPostgres) {
         this.complexes.add(complex)
+    }
+
+    fun addMatch(match: Match) {
+        this.matches.add(match)
     }
 }
