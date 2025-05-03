@@ -2,6 +2,7 @@ package ar.edu.unq.pelotear.controller
 
 import MatchDTO
 import MatchService
+import ar.edu.unq.pelotear.controller.DTOs.MatchRequestDTO
 import ar.edu.unq.pelotear.model.Match
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content
@@ -52,53 +53,17 @@ class MatchController(
         ]
     )
     fun createMatch(
-        @RequestBody @Valid matchDTO: MatchDTO,
+        @RequestBody @Valid matchRequestDTO: MatchRequestDTO,
         @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<MatchDTO> {
-        val match = matchService.createMatch(matchDTO.toModel(userDetails))
+        val match = matchService.createMatch(matchRequestDTO.toModel(userDetails))
         return ResponseEntity.ok(match.toDTO())
     }
 
-    @PutMapping("/{matchId}")
-    @Operation(
-        summary = "Update an existing match",
-        description = "Receives match information and updates an existing match.",
-        responses = [
-            ApiResponse(
-                responseCode = "200",
-                description = "Match updated successfully",
-                content = [Content(
-                    mediaType = "application/json",
-                    schema = Schema(implementation = MatchDTO::class)
-                )]
-            ),
-            ApiResponse(
-                responseCode = "401",
-                description = "Unauthorized",
-                content = [Content(schema = Schema(implementation = String::class))]
-            ),
-            ApiResponse(
-                responseCode = "400",
-                description = "Invalid request data",
-                content = [Content(schema = Schema(implementation = String::class))]
-            ),
-            ApiResponse(
-                responseCode = "404",
-                description = "Match not found",
-                content = [Content(schema = Schema(implementation = String::class))]
-            ),
-            ApiResponse(
-                responseCode = "500",
-                description = "Server error",
-                content = [Content(schema = Schema(implementation = String::class))]
-            )
-        ]
-    )
-
-    private fun MatchDTO.toModel(userDetails: UserDetails): Match {
+    private fun MatchRequestDTO.toModel(userDetails: UserDetails): Match {
         val user = userService.findByNickname(userDetails.username)
         return Match(
-            id = this.id,
+            id = null,
             user = user,
             date = this.date,
             seat = this.seat,
@@ -108,17 +73,17 @@ class MatchController(
             visitorTeamGoals = this.visitorTeamGoals
         )
     }
+}
 
-    private fun Match.toDTO(): MatchDTO {
-        return MatchDTO(
-            id = this.id!!,
-            userId = this.user!!.id!!,
-            date = this.date,
-            seat = this.seat,
-            goals = this.goals,
-            assists = this.assists,
-            localTeamGoals = this.localTeamGoals,
-            visitorTeamGoals = this.visitorTeamGoals,
-        )
-    }
+fun Match.toDTO(): MatchDTO {
+    return MatchDTO(
+        id = this.id!!,
+        userId = this.user!!.id!!,
+        date = this.date,
+        seat = this.seat,
+        goals = this.goals,
+        assists = this.assists,
+        localTeamGoals = this.localTeamGoals,
+        visitorTeamGoals = this.visitorTeamGoals
+    )
 }

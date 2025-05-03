@@ -11,4 +11,5 @@ import org.springframework.stereotype.Repository
 interface ComplexMongoRepository : MongoRepository<ComplexMongo, String> {
 
     fun findByLocationNear(location: Point, distance: Distance): List<ComplexMongo>
+    fun deleteByComplexId (complexId: Long)
 }

@@ -65,6 +65,13 @@ open class PitchServiceImpl(
         return pitchRepository.save(pitch)
     }
 
+    override fun deletePitchBySeatAndId(seatId: Long, pitchId: Long) {
+        val pitch = pitchRepository.findPitchInComplex(seatId, pitchId)
+            ?: throw PitchNotFoundException()
+
+        pitchRepository.delete(pitch)
+    }
+
     private fun PitchRequestDTO.toModel(imageString: String): Pitch =
         Pitch(
             name = this.name,

@@ -11,4 +11,5 @@ interface PitchService {
     fun getPitchById(complexId: Long, pitchId: Long): Pitch
     fun createPitch(pitchDTO: PitchRequestDTO, imageFile: MultipartFile, userDetails: UserDetails): Pitch
     fun updatePitch(complexId: Long, pitchId: Long, pitchDTO: UpdatePitchDTO, imageFile: MultipartFile?, userDetails: UserDetails): Pitch
+    fun deletePitchBySeatAndId(seatId: Long, pitchId: Long)
 }

@@ -3,6 +3,7 @@ package ar.edu.unq.pelotear.controller
 import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
 import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
 import ar.edu.unq.pelotear.service.ComplexService
+import ar.edu.unq.pelotear.service.UserService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.Content
@@ -19,8 +20,52 @@ import org.springframework.web.multipart.MultipartFile
 @RestController
 @RequestMapping("/complexes")
 class ComplexController(
-    private val complexService: ComplexService
+    private val complexService: ComplexService,
+    private val userService : UserService
 ) {
+
+    @DeleteMapping("/{seatId}")
+    @Operation(
+        summary = "Delete a complex by ID",
+        description = "Deletes a complex based on the provided ID if the authenticated user is the owner.",
+        responses = [
+            ApiResponse(
+                responseCode = "200",
+                description = "Complex deleted successfully",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "404",
+                description = "Complex not found",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "403",
+                description = "Forbidden: User is not the owner",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "500",
+                description = "Server error",
+                content = [Content(schema = Schema(implementation = String::class))]
+            )
+        ]
+    )
+    fun deleteComplexById(
+        @PathVariable("seatId") seatId: Long,
+        @AuthenticationPrincipal userDetails: UserDetails
+    ): ResponseEntity<String> {
+        val username = userDetails.username
+        val user = userService.findByNickname(username)
+        val complex = complexService.findByIdAndOwnerId(seatId, user.id!!)
+
+        if (complex == null) {
+            return ResponseEntity.status(403).body("No tienes permiso para eliminar este complejo")
+        }
+
+        complexService.deleteComplexById(seatId)
+        return ResponseEntity.ok("Complejo eliminado correctamente")
+    }
 
     @PostMapping
     @Operation(
