@@ -3,6 +3,7 @@ package ar.edu.unq.pelotear.service
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.controller.DTOs.UpdatePitchDTO
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.ComplexNotFoundException
 import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
+import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
 import ar.edu.unq.pelotear.controller.DTOs.PitchRequestDTO
 import ar.edu.unq.pelotear.errores.PitchNotFoundException
 import ar.edu.unq.pelotear.errores.UserNotFoundException
@@ -86,13 +87,17 @@ open class PitchServiceImplTest {
     private lateinit var complex1: ComplexDTO
     private lateinit var complex2: ComplexDTO
     private lateinit var user1: User
+    private lateinit var user2: User
     private lateinit var nonPersistedUser: User
     private lateinit var file: MultipartFile
     private lateinit var userDetails1: org.springframework.security.core.userdetails.UserDetails
+    private lateinit var userDetails2: org.springframework.security.core.userdetails.UserDetails
     private lateinit var createPitch: PitchRequestDTO
     private lateinit var createPitch2: PitchRequestDTO
     private lateinit var createPitch3: PitchRequestDTO
     private lateinit var updatePitch: UpdatePitchDTO
+    private lateinit var complexCreado: ComplexResponseDTO
+    private lateinit var complex2Creado: ComplexResponseDTO
     @BeforeEach
     fun `set up`() {
         complex1 = ComplexDTO(
@@ -118,6 +123,13 @@ open class PitchServiceImplTest {
             email = "john.doe92@example.com",
             password = "securePassword123"
         )
+        user2 = User(
+            nickname = "jack992",
+            name = "Jack",
+            lastname = "Fries",
+            email = "jack.fries992@example.com",
+            password = "securePassword123"
+        )
         nonPersistedUser = User(
             nickname = "another",
             name = "John",
@@ -138,6 +150,9 @@ open class PitchServiceImplTest {
             .thenReturn(mockedAddress)
         userService.createUser(user1)
         userDetails1 = userDetailsOf(user1)
+        userService.createUser(user2)
+        userDetails2 = userDetailsOf(user2)
+
         val complexCreado = complexService.createComplex(
             complex1,
             file,
@@ -185,7 +200,7 @@ open class PitchServiceImplTest {
     @Test
     fun `crear cancha para un usuario y una sede`() {
         val pitch = pitchService.createPitch(createPitch, file, userDetails1)
-        val pitchRecuperada = pitchService.getPitchById(pitch.complex?.id!!, pitch.id!!)
+        val pitchRecuperada = pitchService.findByIdAndComplexId(pitch.id!!, pitch.complex?.id!!)
         assertEquals(30000.00, pitchRecuperada.price)
         assertEquals("La canchita", pitchRecuperada.name)
         assertFalse(pitchRecuperada.isIndoor)
@@ -250,6 +265,22 @@ open class PitchServiceImplTest {
                 null,
                 userDetails1)  }
     }
+
+    @Test
+    fun `eliminar cancha satisfactoriamente`() {
+        val pitch = pitchService.createPitch(createPitch, file, userDetails1)
+        pitchService.deletePitchBySeatAndId(pitch.complex?.id!!, pitch.id!!, userDetails1)
+        assertThrows<PitchNotFoundException> { pitchService.findByIdAndComplexId(pitch.id!!, pitch.complex?.id!!) }
+    }
+
+    @Test
+    fun `eliminar cancha de usuario no dueño tira error`() {
+        val pitch = pitchService.createPitch(createPitch, file, userDetails1)
+        assertThrows<ComplexNotFoundException>{pitchService.deletePitchBySeatAndId(pitch.complex?.id!!, pitch.id!!, userDetails2)}
+
+
+    }
+
     @AfterEach
     fun `delete All`() {
         pitchRepository.deleteAll()

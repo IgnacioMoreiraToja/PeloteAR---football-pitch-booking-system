@@ -14,9 +14,6 @@ class User(
     var email: String,
     var password: String,
 
-    @OneToMany(mappedBy = "user", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
-    val matches: MutableList<Match> = mutableListOf(),
-
     @OneToMany(mappedBy = "owner", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
     val complexes: MutableList<ComplexPostgres> = mutableListOf()
 ) {

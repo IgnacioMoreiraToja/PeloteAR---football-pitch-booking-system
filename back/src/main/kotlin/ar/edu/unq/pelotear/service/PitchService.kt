@@ -8,8 +8,8 @@ import org.springframework.web.multipart.MultipartFile
 
 interface PitchService {
     fun getAllPitches(): List<Pitch>
-    fun getPitchById(complexId: Long, pitchId: Long): Pitch
+    fun findByIdAndComplexId(pitchId: Long, complexId: Long): Pitch
     fun createPitch(pitchDTO: PitchRequestDTO, imageFile: MultipartFile, userDetails: UserDetails): Pitch
     fun updatePitch(complexId: Long, pitchId: Long, pitchDTO: UpdatePitchDTO, imageFile: MultipartFile?, userDetails: UserDetails): Pitch
-    fun deletePitchBySeatAndId(seatId: Long, pitchId: Long)
+    fun deletePitchBySeatAndId(seatId: Long, pitchId: Long, userDetails: UserDetails)
 }

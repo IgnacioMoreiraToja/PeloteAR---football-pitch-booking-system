@@ -55,16 +55,8 @@ class PitchController(
         @PathVariable("pitchId") pitchId: Long,
         @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<String> {
-        val username = userDetails.username
-        val user = userService.findByNickname(username)
-        val complex = complexService.findByIdAndOwnerId(seatId, user.id!!)
-
-        if (complex == null) {
-            return ResponseEntity.status(403).body("No tienes permiso para eliminar esta cancha")
-        }
-
-        pitchService.deletePitchBySeatAndId(seatId, pitchId)
-        return ResponseEntity.ok("Pitch eliminado correctamente")
+        pitchService.deletePitchBySeatAndId(seatId, pitchId, userDetails)
+        return ResponseEntity.ok("Cancha eliminada correctamente")
     }
 
     @PostMapping

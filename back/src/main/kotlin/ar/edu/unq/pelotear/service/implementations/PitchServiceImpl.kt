@@ -1,9 +1,11 @@
 package ar.edu.unq.pelotear.service.implementations
 
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.controller.DTOs.UpdatePitchDTO
+import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.ComplexNotFoundException
 import ar.edu.unq.pelotear.controller.DTOs.PitchRequestDTO
 import ar.edu.unq.pelotear.errores.PitchNotFoundException
 import ar.edu.unq.pelotear.model.Pitch
+import ar.edu.unq.pelotear.repositories.ComplexPostgresRepository
 import ar.edu.unq.pelotear.repositories.PitchRepository
 import ar.edu.unq.pelotear.service.ComplexService
 import ar.edu.unq.pelotear.service.PitchService
@@ -19,7 +21,8 @@ import java.util.*
 open class PitchServiceImpl(
     private val complexService: ComplexService,
     private val pitchRepository: PitchRepository,
-    private val userService: UserService
+    private val userService: UserService,
+    private val complexPostgresRepository: ComplexPostgresRepository,
 ): PitchService {
 
     override fun createPitch(pitchDTO: PitchRequestDTO, imageFile: MultipartFile, userDetails: UserDetails): Pitch {
@@ -36,10 +39,11 @@ open class PitchServiceImpl(
         return pitchRepository.save(pitch)
     }
 
-    override fun getPitchById(complexId:Long, pitchId: Long): Pitch {
-        return pitchRepository.findPitchInComplex(complexId, pitchId)
-            ?: throw PitchNotFoundException()
+    override fun findByIdAndComplexId(pitchId: Long, complexId: Long): Pitch {
+        return pitchRepository.findByIdAndComplexId(pitchId, complexId)
+            .orElseThrow{ PitchNotFoundException() }
     }
+
 
     override fun getAllPitches(): List<Pitch> =
         pitchRepository.findAll()
@@ -48,7 +52,7 @@ open class PitchServiceImpl(
         val user = userService.findByNickname(userDetails.username)
         val complex = complexService.findByIdAndOwnerId(complexId, user.id!!)
 
-        var pitch = this.getPitchById(complexId, pitchId)
+        var pitch = this.findByIdAndComplexId(pitchId, complexId)
         pitch.apply {
             name = pitchDTO.name
             playerCapacity = pitchDTO.playerCapacity
@@ -65,11 +69,16 @@ open class PitchServiceImpl(
         return pitchRepository.save(pitch)
     }
 
-    override fun deletePitchBySeatAndId(seatId: Long, pitchId: Long) {
-        val pitch = pitchRepository.findPitchInComplex(seatId, pitchId)
-            ?: throw PitchNotFoundException()
+    override fun deletePitchBySeatAndId(seatId: Long, pitchId: Long, userDetails: UserDetails) {
+        val owner = userService.findByNickname(userDetails.username)
 
-        pitchRepository.delete(pitch)
+        val pitch = pitchRepository.findByIdAndComplexId(pitchId, seatId)
+            .orElseThrow{ PitchNotFoundException() }
+
+        val complex = complexPostgresRepository.findByIdAndOwnerId(seatId, owner.id!!)
+            .orElseThrow{ ComplexNotFoundException() }
+
+        pitchRepository.deleteByIdAndComplexId(pitch.id!!, complex.id!!);
     }
 
     private fun PitchRequestDTO.toModel(imageString: String): Pitch =

@@ -1,8 +1,10 @@
 package ar.edu.unq.pelotear.service
 
+import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.ComplexNotFoundException
 import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
 import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
 import ar.edu.unq.pelotear.controller.DTOs.PitchRequestDTO
+import ar.edu.unq.pelotear.errores.PitchNotFoundException
 import ar.edu.unq.pelotear.errores.UserNotFoundException
 import ar.edu.unq.pelotear.model.Surface
 import ar.edu.unq.pelotear.model.User
@@ -24,6 +26,7 @@ import org.testcontainers.containers.MongoDBContainer
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 
@@ -81,11 +84,15 @@ class ComplexServiceImplTest {
     private lateinit var complex1: ComplexDTO
     private lateinit var complex2: ComplexDTO
     private lateinit var user1: User
+    private lateinit var user2: User
     private lateinit var nonPersistedUser: User
     private lateinit var file: MultipartFile
     private lateinit var userDetails1: org.springframework.security.core.userdetails.UserDetails
+    private lateinit var userDetails2: org.springframework.security.core.userdetails.UserDetails
     private lateinit var createPitch: PitchRequestDTO
     private lateinit var createPitch2: PitchRequestDTO
+    private lateinit var complexCreado: ComplexResponseDTO
+    private lateinit var complex2Creado: ComplexResponseDTO
 
     @BeforeEach
     fun `set up`() {
@@ -112,6 +119,13 @@ class ComplexServiceImplTest {
             email = "john.doe92@example.com",
             password = "securePassword123"
         )
+        user2 = User(
+            nickname = "john_jack92",
+            name = "John",
+            lastname = "Jack",
+            email = "john.jack92@example.com",
+            password = "securePassword123"
+        )
         nonPersistedUser = User(
             nickname = "another",
             name = "John",
@@ -132,11 +146,13 @@ class ComplexServiceImplTest {
             .thenReturn(mockedAddress)
         userService.createUser(user1)
         userDetails1 = userDetailsOf(user1)
-        val complexCreado = complexService.createComplex(
+        userService.createUser(user2)
+        userDetails2 = userDetailsOf(user2)
+        complexCreado = complexService.createComplex(
             complex1,
             file,
             userDetails1)
-        val complex2Creado = complexService.createComplex(
+        complex2Creado = complexService.createComplex(
             complex2,
             file,
             userDetails1
@@ -185,6 +201,33 @@ class ComplexServiceImplTest {
         val complexes = complexService.getComplexesByOwner(userDetailsOf(nonPersistedUser))
         assertTrue(complexes.isEmpty())
     }
+
+    @Test
+    fun `eliminar sede satisfactoriamente`() {
+    val owner = userService.findByNickname(userDetails1.username)
+    complexService.deleteComplexById(complexCreado.id!!, userDetails1)
+    assertThrows<ComplexNotFoundException> { complexService.findByIdAndOwnerId(complexCreado.id!!, owner.id!!) }
+    }
+
+    @Test
+    fun `eliminar sede que no corresponde al dueño`() {
+        val persistedUser = userService.createUser(nonPersistedUser)
+        assertThrows<ComplexNotFoundException> { complexService.deleteComplexById(complexCreado.id!!, userDetailsOf(persistedUser!!)) }
+    }
+
+    @Test
+    fun `eliminar sede elimina tambien todas sus canchas`() {
+        val owner = userService.findByNickname(userDetails1.username)
+
+        val pitch = pitchService.createPitch(createPitch, file, userDetails1)
+        assertNotNull(pitchService.findByIdAndComplexId(pitch.id!!, complexCreado.id!!))
+
+        complexService.deleteComplexById(complexCreado.id!!, userDetails1)
+        assertThrows<PitchNotFoundException> {pitchService.findByIdAndComplexId(pitch.id!!, complexCreado.id!!) }
+        assertThrows<ComplexNotFoundException> { complexService.findByIdAndOwnerId(complexCreado.id!!, owner.id!!) }
+
+    }
+
     @AfterEach
     fun `eliminar todo`() {
         pitchRepository.deleteAll()

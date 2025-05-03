@@ -55,16 +55,8 @@ class ComplexController(
         @PathVariable("seatId") seatId: Long,
         @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<String> {
-        val username = userDetails.username
-        val user = userService.findByNickname(username)
-        val complex = complexService.findByIdAndOwnerId(seatId, user.id!!)
-
-        if (complex == null) {
-            return ResponseEntity.status(403).body("No tienes permiso para eliminar este complejo")
-        }
-
-        complexService.deleteComplexById(seatId)
-        return ResponseEntity.ok("Complejo eliminado correctamente")
+        complexService.deleteComplexById(seatId, userDetails)
+        return ResponseEntity.ok("Complejo eliminado correctamente.")
     }
 
     @PostMapping
