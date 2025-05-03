@@ -23,6 +23,42 @@ class PitchController(
     val pitchService: PitchService
 ) {
 
+    @DeleteMapping("/{seatId}/{pitchId}")
+    @Operation(
+        summary = "Delete a pitch by seat and pitch ID",
+        description = "Deletes a pitch based on the provided seat ID and pitch ID.",
+        responses = [
+            ApiResponse(
+                responseCode = "200",
+                description = "Pitch deleted successfully",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "404",
+                description = "Pitch not found",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "403",
+                description = "Forbidden: User is not the owner",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "500",
+                description = "Server error",
+                content = [Content(schema = Schema(implementation = String::class))]
+            )
+        ]
+    )
+    fun deletePitchBySeatAndId(
+        @PathVariable("seatId") seatId: Long,
+        @PathVariable("pitchId") pitchId: Long,
+        @AuthenticationPrincipal userDetails: UserDetails
+    ): ResponseEntity<String> {
+        pitchService.deletePitchBySeatAndId(seatId, pitchId, userDetails)
+        return ResponseEntity.ok("Cancha eliminada correctamente")
+    }
+
     @PostMapping
     @Operation(
         summary = "Create a new pitch with image for a complex",

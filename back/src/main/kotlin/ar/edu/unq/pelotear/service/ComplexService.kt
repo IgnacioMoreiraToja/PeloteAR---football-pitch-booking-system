@@ -12,4 +12,5 @@ interface ComplexService {
     fun getNearbyComplexes(latitude: Double, longitude: Double, radiusInKm: Double): List<ComplexResponseDTO>
     fun getComplexesByOwner(ownerDetails: UserDetails): List<ComplexResponseDTO>
     fun findByIdAndOwnerId(complexId: Long, ownerId: Long): ComplexPostgres
+    fun deleteComplexById(complexId: Long, userDetails: UserDetails)
 }
