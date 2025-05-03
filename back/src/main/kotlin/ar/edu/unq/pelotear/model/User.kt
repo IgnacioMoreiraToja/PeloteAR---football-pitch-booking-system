@@ -6,8 +6,7 @@ import org.springframework.security.crypto.password.PasswordEncoder
 @Entity
 @Table(name = "users")
 class User(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long? = null,
+    @Id @GeneratedValue val id: Long? = null,
     var nickname: String,
     var name: String,
     var lastname: String,

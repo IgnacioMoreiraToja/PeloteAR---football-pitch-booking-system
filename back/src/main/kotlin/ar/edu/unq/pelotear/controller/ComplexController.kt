@@ -56,7 +56,7 @@ class ComplexController(
         @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<String> {
         complexService.deleteComplexById(seatId, userDetails)
-        return ResponseEntity.ok("Complejo eliminado correctamente.")
+        return ResponseEntity.ok("Sede eliminada correctamente.")
     }
 
     @PostMapping
