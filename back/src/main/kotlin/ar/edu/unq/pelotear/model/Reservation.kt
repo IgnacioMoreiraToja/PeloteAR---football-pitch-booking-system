@@ -16,11 +16,9 @@ class Reservation(
     @Id
     @GeneratedValue
     val id: Long? = null,
+    var hour: String = "",
 
     var date: Date = Date(),
-
-    @Id
-    var hour: String = "",
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "player_id")

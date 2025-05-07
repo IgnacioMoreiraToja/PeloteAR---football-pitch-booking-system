@@ -30,10 +30,7 @@ class ComplexPostgres(
         fetch = FetchType.EAGER,
         cascade = [CascadeType.ALL],
         orphanRemoval = true)
-    var pitches: MutableList<Pitch>,
-
-    @OneToMany(mappedBy = "seat", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
-    val reservations: MutableList<Reservation> = mutableListOf()
+    var pitches: MutableList<Pitch>
 ) {
 
     constructor() : this("", "", "", "", "", "", null)
