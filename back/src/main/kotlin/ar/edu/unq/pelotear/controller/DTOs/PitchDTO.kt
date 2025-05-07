@@ -16,7 +16,7 @@ data class PitchDTO(
     val extraComments: String
 ) {
     companion object {
-        fun fromModel(pitch: Pitch, shifts: List<ShiftDTO>): PitchDTO {
+        fun fromModel(pitch: Pitch): PitchDTO {
             return PitchDTO(
                 complexId = pitch.complex!!.id!!,
                 id = pitch.id!!,
@@ -26,8 +26,9 @@ data class PitchDTO(
                 surfaceType = pitch.surfaceType,
                 isIndoor = pitch.isIndoor,
                 price = pitch.price,
-                shifts = shifts,
+                shifts = pitch.getAvailableShifts(),
                 extraComments = pitch.extraComments
             )
         }
-    }}
+    }
+}

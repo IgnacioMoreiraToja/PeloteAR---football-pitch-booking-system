@@ -6,11 +6,11 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.util.*
 
-fun generateShiftsWithDates(openingTime: LocalTime, closingTime: LocalTime): List<ShiftDTO> {
+fun generateShiftsWithDates(openingTime: String, closingTime: String): List<ShiftDTO> {
     val shifts = mutableListOf<String>()
-    var currentTime = openingTime
+    var currentTime = LocalTime.parse(openingTime)
 
-    while (currentTime.isBefore(closingTime)) {
+    while (currentTime.isBefore(LocalTime.parse(closingTime))) {
         shifts.add(currentTime.toString())
         currentTime = currentTime.plusHours(1)
     }
@@ -27,3 +27,21 @@ fun generateShiftsWithDates(openingTime: LocalTime, closingTime: LocalTime): Lis
     }
     return shiftsPerDay
 }
+
+fun subtractShifts(list1: List<ShiftDTO>, list2: List<ShiftDTO>): List<ShiftDTO> {
+    val map2 = list2.associateBy({ it.date }, { it.shifts })
+
+    return list1.map { shiftDTO1 ->
+        val shifts2 = map2[shiftDTO1.date] ?: emptyList()
+
+        val remainingShifts = if (shifts2.isEmpty()) {
+            shiftDTO1.shifts
+        } else {
+            shiftDTO1.shifts.filterNot { it in shifts2 }
+        }
+
+        ShiftDTO(shiftDTO1.date, remainingShifts)
+    }.filter { it.shifts.isNotEmpty() }
+
+}
+

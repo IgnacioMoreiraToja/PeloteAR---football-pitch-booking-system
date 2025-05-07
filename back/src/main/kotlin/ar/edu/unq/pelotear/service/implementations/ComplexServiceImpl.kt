@@ -12,7 +12,6 @@ import ar.edu.unq.pelotear.repositories.UserRepository
 import ar.edu.unq.pelotear.service.ComplexService
 import ar.edu.unq.pelotear.service.GeocodingService
 import ar.edu.unq.pelotear.service.UserService
-import ar.edu.unq.pelotear.utils.generateShiftsWithDates
 import org.springframework.data.geo.Distance
 import org.springframework.data.geo.Metrics
 import org.springframework.data.geo.Point
@@ -21,7 +20,6 @@ import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
-import java.time.LocalTime
 import java.util.*
 
 @Service
@@ -117,10 +115,6 @@ open class ComplexServiceImpl(
     }
 
     private fun ComplexPostgres.toResponseDTO(): ComplexResponseDTO {
-        val openingTime = LocalTime.parse(this.openingHours)
-        val closingTime = LocalTime.parse(this.closingHours)
-        val shifts = generateShiftsWithDates(openingTime, closingTime)
-
         return ComplexResponseDTO(
             id = this.id,
             name = this.name,
@@ -129,7 +123,7 @@ open class ComplexServiceImpl(
             openingHours = this.openingHours,
             closingHours = this.closingHours,
             image = this.image,
-            pitches = this.pitches.map { PitchDTO.fromModel(it, shifts) }
+            pitches = this.pitches.map { pitch -> PitchDTO.fromModel(pitch) }
         )
     }
 }
