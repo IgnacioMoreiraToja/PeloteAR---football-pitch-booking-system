@@ -20,6 +20,7 @@ import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
+import java.time.LocalTime
 import java.util.*
 
 @Service
@@ -106,8 +107,8 @@ open class ComplexServiceImpl(
         return complexes.map { it.toResponseDTO() }
     }
 
-    override fun deleteComplexById(complexId: Long, ownerDetails: UserDetails) {
-        val owner = userService.findByNickname(ownerDetails.username)
+    override fun deleteComplexById(complexId: Long, userDetails: UserDetails) {
+        val owner = userService.findByNickname(userDetails.username)
         val complex = complexPostgresRepository.findByIdAndOwnerId(complexId, owner.id!!)
             .orElseThrow{ ComplexNotFoundException() }
         complexPostgresRepository.delete(complex)
@@ -115,6 +116,10 @@ open class ComplexServiceImpl(
     }
 
     private fun ComplexPostgres.toResponseDTO(): ComplexResponseDTO {
+        val openingTime = LocalTime.parse(this.openingHours)
+        val closingTime = LocalTime.parse(this.closingHours)
+        val shiftsPerDay = PitchDTO.generateShiftsWithDates(openingTime, closingTime)
+
         return ComplexResponseDTO(
             id = this.id,
             name = this.name,
@@ -123,8 +128,7 @@ open class ComplexServiceImpl(
             openingHours = this.openingHours,
             closingHours = this.closingHours,
             image = this.image,
-            pitches = this.pitches.map { PitchDTO.fromModel(it) }
+            pitches = this.pitches.map { PitchDTO.fromModel(it, shiftsPerDay) }
         )
     }
-
 }

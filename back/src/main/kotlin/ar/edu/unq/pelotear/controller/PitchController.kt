@@ -158,6 +158,7 @@ class PitchController(
             surfaceType = this.surfaceType,
             isIndoor = this.isIndoor,
             price = this.price,
+            shifts = emptyList(),
             extraComments = this.extraComments,
         )
     }
