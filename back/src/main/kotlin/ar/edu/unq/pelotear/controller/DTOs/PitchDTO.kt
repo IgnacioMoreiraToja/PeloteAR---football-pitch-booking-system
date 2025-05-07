@@ -2,10 +2,6 @@ package ar.edu.unq.pelotear.controller.DTOs
 
 import ar.edu.unq.pelotear.model.Pitch
 import ar.edu.unq.pelotear.model.Surface
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import java.util.Date
 
 data class PitchDTO(
     val complexId: Long,
@@ -33,27 +29,5 @@ data class PitchDTO(
                 shifts = shifts,
                 extraComments = pitch.extraComments
             )
-        }
-
-        fun generateShiftsWithDates(openingTime: LocalTime, closingTime: LocalTime): List<ShiftDTO> {
-            val shifts = mutableListOf<String>()
-            var currentTime = openingTime
-
-            while (currentTime.isBefore(closingTime)) {
-                shifts.add(currentTime.toString())
-                currentTime = currentTime.plusHours(1)
-            }
-
-            val today = LocalDate.now()
-            val shiftsPerDay = mutableListOf<ShiftDTO>()
-
-            for (i in 0..6) {
-                val date = Date
-                    .from(today.plusDays(i.toLong()).atStartOfDay(ZoneId.systemDefault()).toInstant())
-                    .time
-
-                shiftsPerDay.add(ShiftDTO(date, shifts))
-            }
-            return shiftsPerDay
         }
     }}

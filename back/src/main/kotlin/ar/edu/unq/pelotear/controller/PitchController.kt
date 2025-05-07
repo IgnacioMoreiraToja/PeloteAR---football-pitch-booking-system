@@ -6,6 +6,7 @@ import ar.edu.unq.pelotear.controller.DTOs.PitchRequestDTO
 import ar.edu.unq.pelotear.controller.DTOs.PitchDTO
 import ar.edu.unq.pelotear.model.Pitch
 import ar.edu.unq.pelotear.service.PitchService
+import ar.edu.unq.pelotear.utils.generateShiftsWithDates
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
@@ -16,6 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
+import java.time.LocalTime
 
 @RestController
 @RequestMapping("/pitch")
@@ -149,6 +151,10 @@ class PitchController(
     }
 
     private fun Pitch.toDTO(): PitchDTO {
+        val openingTime = LocalTime.parse(this.complex!!.openingHours)
+        val closingTime = LocalTime.parse(this.complex!!.closingHours)
+        val shifts = generateShiftsWithDates(openingTime, closingTime)
+
         return PitchDTO(
             complexId = this.complex?.id!!,
             id = this.id!!,
@@ -158,7 +164,7 @@ class PitchController(
             surfaceType = this.surfaceType,
             isIndoor = this.isIndoor,
             price = this.price,
-            shifts = emptyList(),
+            shifts = shifts,
             extraComments = this.extraComments,
         )
     }
