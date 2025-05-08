@@ -1,0 +1,9 @@
+package ar.edu.unq.pelotear.service
+
+import ar.edu.unq.pelotear.controller.DTOs.ReservationRequestDTO
+import ar.edu.unq.pelotear.controller.DTOs.ReservationResponseDTO
+import org.springframework.security.core.userdetails.UserDetails
+
+interface ReservationService {
+    fun createReservation(reservationRequestDTO: ReservationRequestDTO, userDetails: UserDetails): ReservationResponseDTO
+}

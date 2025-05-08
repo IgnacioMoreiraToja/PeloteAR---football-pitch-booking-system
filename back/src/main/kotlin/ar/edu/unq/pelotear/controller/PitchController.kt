@@ -4,7 +4,6 @@ import ar.edu.unq.pelotear.ar.edu.unq.pelotear.controller.DTOs.UpdatePitchDTO
 import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
 import ar.edu.unq.pelotear.controller.DTOs.PitchRequestDTO
 import ar.edu.unq.pelotear.controller.DTOs.PitchDTO
-import ar.edu.unq.pelotear.model.Pitch
 import ar.edu.unq.pelotear.service.PitchService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content
@@ -99,7 +98,7 @@ class PitchController(
                     @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<PitchDTO> {
         val pitch = pitchService.createPitch(createPitch, imageFile, userDetails)
-        return ResponseEntity.ok(pitch.toDTO())
+        return ResponseEntity.ok(PitchDTO.fromModel(pitch))
     }
 
     @PutMapping("/{complexId}/{pitchId}")
@@ -145,20 +144,8 @@ class PitchController(
         @AuthenticationPrincipal userDetails: UserDetails,
     ): ResponseEntity<PitchDTO> {
         val pitch = pitchService.updatePitch(complexId, pitchId, updatePitch, imageFile, userDetails)
-        return ResponseEntity.ok(pitch.toDTO())
+        return ResponseEntity.ok(PitchDTO.fromModel(pitch))
     }
 
-    private fun Pitch.toDTO(): PitchDTO {
-        return PitchDTO(
-            complexId = this.complex?.id!!,
-            id = this.id!!,
-            name = this.name,
-            image = this.image,
-            playerCapacity = this.playerCapacity,
-            surfaceType = this.surfaceType,
-            isIndoor = this.isIndoor,
-            price = this.price,
-            extraComments = this.extraComments,
-        )
-    }
+
 }

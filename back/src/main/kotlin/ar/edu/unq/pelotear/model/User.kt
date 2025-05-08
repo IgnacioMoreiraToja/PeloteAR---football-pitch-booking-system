@@ -18,9 +18,10 @@ class User(
     val complexes: MutableList<ComplexPostgres> = mutableListOf(),
 
     @OneToMany(mappedBy = "player", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
-    val matches: MutableList<Match> = mutableListOf()
+    val matches: MutableList<Match> = mutableListOf(),
 
-
+    @OneToMany(mappedBy = "reservationOwner", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
+    val reservations: MutableList<Reservation> = mutableListOf()
 )
 
 {

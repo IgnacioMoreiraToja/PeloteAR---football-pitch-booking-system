@@ -12,6 +12,7 @@ data class PitchDTO(
     val surfaceType: Surface,
     val isIndoor: Boolean,
     val price: Double,
+    val shifts: List<ShiftDTO>,
     val extraComments: String
 ) {
     companion object {
@@ -25,6 +26,7 @@ data class PitchDTO(
                 surfaceType = pitch.surfaceType,
                 isIndoor = pitch.isIndoor,
                 price = pitch.price,
+                shifts = pitch.getAvailableShifts(),
                 extraComments = pitch.extraComments
             )
         }

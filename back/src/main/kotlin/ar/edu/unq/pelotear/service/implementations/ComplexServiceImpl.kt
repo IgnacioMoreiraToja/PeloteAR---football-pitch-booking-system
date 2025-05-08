@@ -106,8 +106,8 @@ open class ComplexServiceImpl(
         return complexes.map { it.toResponseDTO() }
     }
 
-    override fun deleteComplexById(complexId: Long, ownerDetails: UserDetails) {
-        val owner = userService.findByNickname(ownerDetails.username)
+    override fun deleteComplexById(complexId: Long, userDetails: UserDetails) {
+        val owner = userService.findByNickname(userDetails.username)
         val complex = complexPostgresRepository.findByIdAndOwnerId(complexId, owner.id!!)
             .orElseThrow{ ComplexNotFoundException() }
         complexPostgresRepository.delete(complex)
@@ -123,8 +123,7 @@ open class ComplexServiceImpl(
             openingHours = this.openingHours,
             closingHours = this.closingHours,
             image = this.image,
-            pitches = this.pitches.map { PitchDTO.fromModel(it) }
+            pitches = this.pitches.map { pitch -> PitchDTO.fromModel(pitch) }
         )
     }
-
 }
