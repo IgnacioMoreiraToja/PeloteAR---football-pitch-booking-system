@@ -28,7 +28,13 @@ fun generateShiftsWithDates(openingTime: String, closingTime: String): List<Shif
             .from(today.plusDays(i.toLong()).atStartOfDay(ZoneId.systemDefault()).toInstant())
             .time
 
-        shiftsPerDay.add(ShiftDTO(date, shifts))
+        shiftsPerDay.add(ShiftDTO(date, shifts.map { it.replace(":", "").toInt() }
+            .sorted()
+            .map {
+                val timeStr = it.toString().padStart(4, '0')
+                "${timeStr.substring(0, 2)}:${timeStr.substring(2)}"
+            }
+            .toMutableList()))
     }
     return shiftsPerDay
 }
