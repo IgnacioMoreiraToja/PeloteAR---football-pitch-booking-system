@@ -28,15 +28,23 @@ fun generateShiftsWithDates(openingTime: String, closingTime: String): List<Shif
             .from(today.plusDays(i.toLong()).atStartOfDay(ZoneId.systemDefault()).toInstant())
             .time
 
-        shiftsPerDay.add(ShiftDTO(date, shifts.map { it.replace(":", "").toInt() }
-            .sorted()
-            .map {
-                val timeStr = it.toString().padStart(4, '0')
-                "${timeStr.substring(0, 2)}:${timeStr.substring(2)}"
-            }
-            .toMutableList()))
+        shiftsPerDay.add(ShiftDTO(date, if (i == 0) {
+            val todayShifts = shifts.filter { LocalTime.parse(it).isAfter(LocalTime.now())}
+            orderShiftsMinToMax(todayShifts)
+        } else {
+            orderShiftsMinToMax(shifts)
+        }))
     }
     return shiftsPerDay
+}
+
+fun orderShiftsMinToMax(shifts: List<String>): List<String> {
+    return shifts.map { it.replace(":", "").toInt() }
+        .sorted()
+        .map {
+            val timeStr = it.toString().padStart(4, '0')
+            "${timeStr.substring(0, 2)}:${timeStr.substring(2)}"
+        }
 }
 
 fun subtractShifts(list1: List<ShiftDTO>, list2: List<ShiftDTO>): List<ShiftDTO> {
