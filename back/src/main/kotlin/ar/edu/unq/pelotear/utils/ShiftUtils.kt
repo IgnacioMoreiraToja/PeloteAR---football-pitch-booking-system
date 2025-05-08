@@ -8,10 +8,15 @@ import java.util.*
 
 fun generateShiftsWithDates(openingTime: String, closingTime: String): List<ShiftDTO> {
     val shifts = mutableListOf<String>()
-    var currentTime = LocalTime.parse(openingTime)
+    var currentTime = LocalDate.now().atTime(LocalTime.parse(openingTime))
+    val closeTime = if (LocalTime.parse(openingTime).isAfter(LocalTime.parse(closingTime))) {
+        LocalDate.now().plusDays(1).atTime(LocalTime.parse(closingTime))
+    } else {
+        LocalDate.now().atTime(LocalTime.parse(closingTime))
+    }
 
-    while (currentTime.isBefore(LocalTime.parse(closingTime))) {
-        shifts.add(currentTime.toString())
+    while (currentTime.isBefore(closeTime)) {
+        shifts.add(currentTime.toLocalTime().toString())
         currentTime = currentTime.plusHours(1)
     }
 
