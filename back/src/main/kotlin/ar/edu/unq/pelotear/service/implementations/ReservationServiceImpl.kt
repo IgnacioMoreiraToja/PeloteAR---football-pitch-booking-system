@@ -30,7 +30,7 @@ open class ReservationServiceImpl(
     ): ReservationResponseDTO {
 
         val user = userService.findByNickname(userDetails.username)
-        val pitch = pitchService.findByIdAndComplexId(reservationRequestDTO.pitchID.toLong(), reservationRequestDTO.seatID.toLong())
+        val pitch = pitchService.findByIdAndComplexId(reservationRequestDTO.fieldID.toLong(), reservationRequestDTO.seatID.toLong())
         val shift = reservationRequestDTO.toModel(user, pitch)
 
         val savedPostgresReservation = reservationRepository.save(shift)

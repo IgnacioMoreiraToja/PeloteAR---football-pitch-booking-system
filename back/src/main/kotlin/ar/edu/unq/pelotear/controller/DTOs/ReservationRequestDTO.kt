@@ -7,5 +7,5 @@ data class ReservationRequestDTO(
     var date: Date,
     var hour: String,
     var seatID: Int,
-    var pitchID: Int
+    var fieldID: Int
 )
