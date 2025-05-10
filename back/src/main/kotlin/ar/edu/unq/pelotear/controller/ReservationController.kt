@@ -1,7 +1,9 @@
 package ar.edu.unq.pelotear.controller
 
-import ar.edu.unq.pelotear.controller.DTOs.*
 import ar.edu.unq.pelotear.service.ReservationService
+import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
+import ar.edu.unq.pelotear.controller.DTOs.ReservationRequestDTO
+import ar.edu.unq.pelotear.controller.DTOs.ReservationResponseDTO
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
@@ -19,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 @RequestMapping("/shifts")
 class ReservationController(
-    val reservationService: ReservationService
+    private val reservationService: ReservationService
 ) {
     @PostMapping("/reserve")
     @Operation(
