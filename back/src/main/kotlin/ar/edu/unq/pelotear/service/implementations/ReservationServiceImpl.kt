@@ -54,11 +54,9 @@ open class ReservationServiceImpl(
 
     private fun Reservation.toResponseDTO(): ReservationResponseDTO {
         return ReservationResponseDTO(
-            id = this.id!!,
-            hour = this.hour,
+            hours = listOf(this.hour),
             date = this.date,
-            reservationOwner =  UserDTO.fromModel(this.reservationOwner!!),
-            pitch = PitchDTO.fromModel(this.pitch!!)
         )
     }
+
 }

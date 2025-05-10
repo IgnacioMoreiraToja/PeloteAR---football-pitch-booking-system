@@ -21,9 +21,6 @@ import org.springframework.web.bind.annotation.RestController
 class ReservationController(
     val reservationService: ReservationService
 ) {
-
-
-
     @PostMapping("/reserve")
     @Operation(
         summary = "Create a new shift",
