@@ -1,0 +1,69 @@
+package ar.edu.unq.pelotear.controller
+
+import ar.edu.unq.pelotear.controller.DTOs.*
+import ar.edu.unq.pelotear.service.ReservationService
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.media.Content
+import io.swagger.v3.oas.annotations.media.Schema
+import io.swagger.v3.oas.annotations.responses.ApiResponse
+import jakarta.validation.Valid
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.security.core.userdetails.UserDetails
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+
+@RestController
+@RequestMapping("/shifts")
+class ReservationController(
+    val reservationService: ReservationService
+) {
+
+
+
+    @PostMapping("/reserve")
+    @Operation(
+        summary = "Create a new shift",
+        description = "Receives shift info and returns a shift with id and user.",
+        responses = [
+            ApiResponse(
+                responseCode = "201",
+                description = "Shift created successfully",
+                content = [Content(
+                    mediaType = "application/json",
+                    schema = Schema(implementation = ComplexResponseDTO::class)
+                )]
+            ),
+            ApiResponse(
+                responseCode = "401",
+                description = "Unauthorized",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "400",
+                description = "Invalid request data",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "404",
+                description = "User not found",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "500",
+                description = "Server error",
+                content = [Content(schema = Schema(implementation = String::class))]
+            )
+        ]
+    )
+    fun createShift(@RequestBody @Valid createReservation: ReservationRequestDTO,
+                    @AuthenticationPrincipal userDetails: UserDetails
+    ): ResponseEntity<ReservationResponseDTO> {
+        val response = reservationService.createReservation(createReservation, userDetails)
+        return ResponseEntity.status(HttpStatus.CREATED).body(response)
+    }
+
+}
