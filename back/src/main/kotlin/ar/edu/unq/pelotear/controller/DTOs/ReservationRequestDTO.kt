@@ -1,7 +1,11 @@
 package ar.edu.unq.pelotear.controller.DTOs
 
+import java.util.*
+
 
 data class ReservationRequestDTO(
-    var date: Long,
-    var hour: String
+    var date: Date,
+    var hour: String,
+    var seatID: Int,
+    var fieldID: Int
 )

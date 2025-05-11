@@ -48,7 +48,7 @@ open class MatchServiceImpl(
     private fun Match.toResponseDTO(): MatchResponseDTO {
         return MatchResponseDTO(
             id = this.id,
-            user = this.player?.toDTO(),
+            user = UserDTO.fromModel(this.player!!),
             date = this.date,
             seat = this.seat,
             goals = this.goals,
@@ -58,11 +58,4 @@ open class MatchServiceImpl(
         )
     }
 
-    fun User.toDTO(): UserDTO {
-        return UserDTO(
-            id = this.id,
-            name = this.name,
-            email = this.email
-        )
-    }
 }

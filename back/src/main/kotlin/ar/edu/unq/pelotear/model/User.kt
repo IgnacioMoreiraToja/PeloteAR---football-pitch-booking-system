@@ -54,4 +54,12 @@ class User(
     fun addMatch(match: Match) {
         this.matches.add(match)
     }
+
+    fun addReservation(reservation: Reservation) {
+        this.reservations.add(reservation)
+    }
+
+    fun removeReservation(reservation: Reservation) {
+        this.reservations.remove(reservation)
+    }
 }
