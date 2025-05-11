@@ -6,6 +6,6 @@ data class ReservationDTO(
     val id: Long,
     val hour: String,
     val date: Date,
-    val userOwner: UserDTO,
-    val pitch: SimplePitchDTO
-    )
+    val pitch: SimplePitchDTO,
+    val complex: SimpleComplexDTO
+)

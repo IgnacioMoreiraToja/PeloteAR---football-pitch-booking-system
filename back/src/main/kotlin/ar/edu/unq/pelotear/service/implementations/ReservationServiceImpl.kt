@@ -73,8 +73,8 @@ open class ReservationServiceImpl(
             id = this.id!!,
             hour = this.hour,
             date = this.date,
-            userOwner = this.reservationOwner!!.toDTO(),
-            pitch = this.pitch!!.toSimpleDTO()
+            pitch = this.pitch!!.toSimpleDTO(),
+            complex = this.pitch!!.complex!!.toSimpleDTO()
         )
     }
 
@@ -90,14 +90,14 @@ open class ReservationServiceImpl(
         return SimplePitchDTO(
             id = this.id!!,
             name = this.name,
-            complex = this.complex!!.toSimpleDTO(),
         )
     }
 
     private fun ComplexPostgres.toSimpleDTO(): SimpleComplexDTO {
         return SimpleComplexDTO(
             id = this.id!!,
-            name = this.name
+            name = this.name,
+            address = this.address
         )
     }
 }
