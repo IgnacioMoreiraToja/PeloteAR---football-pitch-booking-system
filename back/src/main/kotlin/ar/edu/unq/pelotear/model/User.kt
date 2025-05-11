@@ -17,9 +17,6 @@ class User(
     @OneToMany(mappedBy = "owner", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
     val complexes: MutableList<ComplexPostgres> = mutableListOf(),
 
-    @OneToMany(mappedBy = "player", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
-    val matches: MutableList<Match> = mutableListOf(),
-
     @OneToMany(mappedBy = "reservationOwner", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
     val reservations: MutableList<Reservation> = mutableListOf()
 )
@@ -51,9 +48,6 @@ class User(
         this.complexes.add(complex)
     }
 
-    fun addMatch(match: Match) {
-        this.matches.add(match)
-    }
 
     fun addReservation(reservation: Reservation) {
         this.reservations.add(reservation)
