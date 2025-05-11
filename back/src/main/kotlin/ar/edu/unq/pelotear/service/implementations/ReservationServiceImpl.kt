@@ -1,6 +1,7 @@
 package ar.edu.unq.pelotear.service.implementations
 
 import ar.edu.unq.pelotear.controller.DTOs.*
+import ar.edu.unq.pelotear.model.ComplexPostgres
 import ar.edu.unq.pelotear.model.Pitch
 import ar.edu.unq.pelotear.model.Reservation
 import ar.edu.unq.pelotear.model.User
@@ -43,7 +44,15 @@ open class ReservationServiceImpl(
 
     }
 
-    fun ReservationRequestDTO.toModel(user: User, pitch: Pitch): Reservation {
+    override fun getAllShiftsFromUser(userDetails: UserDetails): List<ReservationDTO> {
+        val user = userService.findByNickname(userDetails.username)
+        val reservations = reservationRepository.findAllByReservationOwnerId(user.id!!)
+        val reservationsDTOs = reservations.map { reservation -> reservation.toDTO() }
+
+        return reservationsDTOs
+    }
+
+    private fun ReservationRequestDTO.toModel(user: User, pitch: Pitch): Reservation {
         return Reservation(
             date = this.date,
             hour = this.hour,
@@ -59,4 +68,36 @@ open class ReservationServiceImpl(
         )
     }
 
+    private fun Reservation.toDTO(): ReservationDTO {
+        return ReservationDTO(
+            id = this.id!!,
+            hour = this.hour,
+            date = this.date,
+            userOwner = this.reservationOwner!!.toDTO(),
+            pitch = this.pitch!!.toSimpleDTO()
+        )
+    }
+
+    private fun User.toDTO(): UserDTO {
+        return UserDTO(
+            id = this.id,
+            name = this.name,
+            email = this.email
+        )
+    }
+
+    private fun Pitch.toSimpleDTO(): SimplePitchDTO {
+        return SimplePitchDTO(
+            id = this.id!!,
+            name = this.name,
+            complex = this.complex!!.toSimpleDTO(),
+        )
+    }
+
+    private fun ComplexPostgres.toSimpleDTO(): SimpleComplexDTO {
+        return SimpleComplexDTO(
+            id = this.id!!,
+            name = this.name
+        )
+    }
 }

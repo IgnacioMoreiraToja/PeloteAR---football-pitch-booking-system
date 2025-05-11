@@ -1,9 +1,7 @@
 package ar.edu.unq.pelotear.controller
 
+import ar.edu.unq.pelotear.controller.DTOs.*
 import ar.edu.unq.pelotear.service.ReservationService
-import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
-import ar.edu.unq.pelotear.controller.DTOs.ReservationRequestDTO
-import ar.edu.unq.pelotear.controller.DTOs.ReservationResponseDTO
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
@@ -13,6 +11,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.core.userdetails.UserDetails
+import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -63,6 +62,38 @@ class ReservationController(
     ): ResponseEntity<ReservationResponseDTO> {
         val response = reservationService.createReservation(createReservation, userDetails)
         return ResponseEntity.status(HttpStatus.CREATED).body(response)
+    }
+
+    @GetMapping
+    @Operation(
+        summary = "Get all shifts from the user",
+        responses = [
+            ApiResponse(
+                responseCode = "200",
+                description = "Shifts are given",
+                content = [Content(
+                    mediaType = "application/json",
+                    schema = Schema(implementation = ReservationDTO::class)
+                )]
+            ), ApiResponse(
+                responseCode = "401",
+                description = "Unauthorized",
+                content = [Content(
+                    mediaType = "application/json",
+                    schema = Schema(implementation = String::class)
+                )]
+            ), ApiResponse(
+                responseCode = "404",
+                description = "Pitch, Field or user not found",
+                content = [Content(
+                    mediaType = "application/json",
+                    schema = Schema(implementation = String::class))]
+            )
+        ]
+    )
+    fun getAllShiftsFromUser(@AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<List<ReservationDTO>> {
+        var reservations = reservationService.getAllShiftsFromUser(userDetails)
+        return ResponseEntity.ok(reservations)
     }
 
 }
