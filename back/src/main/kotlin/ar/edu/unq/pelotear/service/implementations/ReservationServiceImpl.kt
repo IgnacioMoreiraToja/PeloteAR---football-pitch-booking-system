@@ -55,7 +55,7 @@ open class ReservationServiceImpl(
     private fun ReservationRequestDTO.toModel(user: User, pitch: Pitch): Reservation {
         return Reservation(
             date = this.date,
-            reservation_hour = this.hour,
+            reservationHour = this.hour,
             reservationOwner = user,
             pitch = pitch
         )
@@ -63,7 +63,7 @@ open class ReservationServiceImpl(
 
     private fun Reservation.toResponseDTO(): ReservationResponseDTO {
         return ReservationResponseDTO(
-            hours = listOf(this.reservation_hour),
+            hours = listOf(this.reservationHour),
             date = this.date,
         )
     }
@@ -71,7 +71,7 @@ open class ReservationServiceImpl(
     private fun Reservation.toDTO(): ReservationDTO {
         return ReservationDTO(
             id = this.id!!,
-            hour = this.reservation_hour,
+            hour = this.reservationHour,
             date = this.date,
             pitch = this.pitch!!.toSimpleDTO(),
             complex = this.pitch!!.complex!!.toSimpleDTO()

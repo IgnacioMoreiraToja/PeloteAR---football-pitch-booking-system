@@ -16,7 +16,7 @@ class Reservation(
     @Id
     @GeneratedValue
     val id: Long? = null,
-    var reservation_hour: String = "",
+    var reservationHour: String = "",
 
     var date: Date = Date(),
 
