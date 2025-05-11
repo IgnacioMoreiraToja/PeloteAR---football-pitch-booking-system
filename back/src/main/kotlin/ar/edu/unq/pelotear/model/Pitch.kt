@@ -44,6 +44,10 @@ class Pitch(
 
 
 ) {
+    init {
+        require(price >= 0) { "Price must be non-negative" }
+        require(playerCapacity in 5..11) { "Player capacity must be between 5 and 11" }
+    }
 
     fun addReservation(reservation: Reservation) {
         reservation.pitch = this
@@ -62,7 +66,7 @@ class Pitch(
             .groupBy { it.date } // Agrupar las reservas por fecha
             .map { (date, reservationsForDate) ->
                 val millis = date.time // Convertir la fecha a milisegundos
-                val occupiedTimes = reservationsForDate.map { it.hour }.sorted()
+                val occupiedTimes = reservationsForDate.map { it.reservation_hour }.sorted()
 
                 ShiftDTO(
                     date = millis,
