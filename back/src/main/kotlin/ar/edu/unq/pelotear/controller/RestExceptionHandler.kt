@@ -1,8 +1,10 @@
 package ar.edu.unq.pelotear.controller
 
+import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.ComplexNotFoundException
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.NicknameAlreadyExistsException
 import ar.edu.unq.pelotear.errores.InvalidRefreshTokenException
 import ar.edu.unq.pelotear.errores.PitchNotFoundException
+import ar.edu.unq.pelotear.errores.ReservationNotFoundException
 import ar.edu.unq.pelotear.errores.UserNotFoundException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -46,6 +48,16 @@ class RestExceptionHandler {
     @ExceptionHandler(NicknameAlreadyExistsException::class)
     fun handleNicknameExists(ex: NicknameAlreadyExistsException): ResponseEntity<ApiError> {
         return buildErrorResponse(ex, HttpStatus.CONFLICT)
+    }
+
+    @ExceptionHandler(ReservationNotFoundException::class)
+    fun handleReservationNotFound(ex: ReservationNotFoundException): ResponseEntity<ApiError> {
+        return buildErrorResponse(ex, HttpStatus.NOT_FOUND)
+    }
+
+    @ExceptionHandler(ComplexNotFoundException::class)
+    fun handleReservationNotFound(ex: ComplexNotFoundException): ResponseEntity<ApiError> {
+        return buildErrorResponse(ex, HttpStatus.NOT_FOUND)
     }
 
     @ExceptionHandler(UserNotFoundException::class)
