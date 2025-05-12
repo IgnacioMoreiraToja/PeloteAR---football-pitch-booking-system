@@ -1,7 +1,7 @@
 package ar.edu.unq.pelotear.service.implementations
 
 import ar.edu.unq.pelotear.controller.DTOs.*
-import ar.edu.unq.pelotear.model.ComplexPostgres
+import ar.edu.unq.pelotear.errores.ReservationNotFoundException
 import ar.edu.unq.pelotear.model.Pitch
 import ar.edu.unq.pelotear.model.Reservation
 import ar.edu.unq.pelotear.model.User
@@ -47,9 +47,14 @@ open class ReservationServiceImpl(
     override fun getAllShiftsFromUser(userDetails: UserDetails): List<ReservationDTO> {
         val user = userService.findByNickname(userDetails.username)
         val reservations = reservationRepository.findAllByReservationOwnerId(user.id!!)
-        val reservationsDTOs = reservations.map { reservation -> reservation.toDTO() }
+        val reservationsDTOs = reservations.map { reservation -> ReservationDTO.fromModel(reservation) }
 
         return reservationsDTOs
+    }
+
+    override fun findByIdAndUserId(reservationId: Long, userId: Long): Reservation {
+        return reservationRepository.findByIdAndReservationOwnerId(reservationId, userId)
+            .orElseThrow{ ReservationNotFoundException() }
     }
 
     private fun ReservationRequestDTO.toModel(user: User, pitch: Pitch): Reservation {
@@ -68,36 +73,4 @@ open class ReservationServiceImpl(
         )
     }
 
-    private fun Reservation.toDTO(): ReservationDTO {
-        return ReservationDTO(
-            id = this.id!!,
-            hour = this.reservationHour,
-            date = this.date,
-            pitch = this.pitch!!.toSimpleDTO(),
-            complex = this.pitch!!.complex!!.toSimpleDTO()
-        )
-    }
-
-    private fun User.toDTO(): UserDTO {
-        return UserDTO(
-            id = this.id,
-            name = this.name,
-            email = this.email
-        )
-    }
-
-    private fun Pitch.toSimpleDTO(): SimplePitchDTO {
-        return SimplePitchDTO(
-            id = this.id!!,
-            name = this.name,
-        )
-    }
-
-    private fun ComplexPostgres.toSimpleDTO(): SimpleComplexDTO {
-        return SimpleComplexDTO(
-            id = this.id!!,
-            name = this.name,
-            address = this.address
-        )
-    }
 }

@@ -1,12 +1,12 @@
 package ar.edu.unq.pelotear.service.implementations
+import ar.edu.unq.pelotear.controller.DTOs.*
 import ar.edu.unq.pelotear.model.Match
 import ar.edu.unq.pelotear.repositories.MatchRepository
 import ar.edu.unq.pelotear.service.MatchService
-import ar.edu.unq.pelotear.controller.DTOs.MatchRequestDTO
-import ar.edu.unq.pelotear.controller.DTOs.MatchResponseDTO
-import ar.edu.unq.pelotear.controller.DTOs.UserDTO
-import ar.edu.unq.pelotear.model.User
+import ar.edu.unq.pelotear.model.Reservation
+import ar.edu.unq.pelotear.repositories.ReservationRepository
 import ar.edu.unq.pelotear.repositories.UserRepository
+import ar.edu.unq.pelotear.service.ReservationService
 import ar.edu.unq.pelotear.service.UserService
 import jakarta.transaction.Transactional
 import org.springframework.security.core.userdetails.UserDetails
@@ -17,7 +17,8 @@ import org.springframework.stereotype.Service
 open class MatchServiceImpl(
     private val matchRepository: MatchRepository,
     private val userService: UserService,
-    private val userRepository: UserRepository,
+    private val reservationService: ReservationService,
+    private val reservationRepository: ReservationRepository
 ): MatchService {
 
     override fun createMatch(
@@ -25,37 +26,34 @@ open class MatchServiceImpl(
         userDetails: UserDetails,
     ): MatchResponseDTO {
         val user = userService.findByNickname(userDetails.username)
-        val match = matchRequestDTO.toModel(user)
+        val reservation = reservationService.findByIdAndUserId(matchRequestDTO.reservationId, user.id!!)
 
+        val match = matchRequestDTO.toModel(reservation)
         val savedPostgresMatch = matchRepository.save(match)
-        user.addMatch(match)
-        userRepository.save(user)
+
+        reservation.assignMatch(match)
+        reservationRepository.save(reservation)
+
         return savedPostgresMatch.toResponseDTO()
     }
 
-
-    private fun MatchRequestDTO.toModel(user: User): Match =
+    private fun MatchRequestDTO.toModel(reservation: Reservation): Match =
         Match(
-            date = this.date,
-            seat = this.seat,
             goals = this.goals,
             assists = this.assists,
             localTeamGoals = this.localTeamGoals,
             visitorTeamGoals = this.visitorTeamGoals,
-            player = user
+            reservation = reservation,
         )
 
     private fun Match.toResponseDTO(): MatchResponseDTO {
         return MatchResponseDTO(
             id = this.id,
-            user = UserDTO.fromModel(this.player!!),
-            date = this.date,
-            seat = this.seat,
+            reservation = ReservationDTO.fromModel(this.reservation!!),
             goals = this.goals,
             assists = this.assists,
             localTeamGoals = this.localTeamGoals,
             visitorTeamGoals = this.visitorTeamGoals
         )
     }
-
 }
