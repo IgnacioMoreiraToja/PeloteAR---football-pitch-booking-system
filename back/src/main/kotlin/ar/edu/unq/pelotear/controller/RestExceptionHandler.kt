@@ -3,10 +3,7 @@ package ar.edu.unq.pelotear.controller
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.ComplexNotFoundException
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.DuplicatedReservationException
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.NicknameAlreadyExistsException
-import ar.edu.unq.pelotear.errores.InvalidRefreshTokenException
-import ar.edu.unq.pelotear.errores.PitchNotFoundException
-import ar.edu.unq.pelotear.errores.ReservationNotFoundException
-import ar.edu.unq.pelotear.errores.UserNotFoundException
+import ar.edu.unq.pelotear.errores.*
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.authentication.BadCredentialsException
@@ -71,9 +68,20 @@ class RestExceptionHandler {
         return buildErrorResponse(ex, HttpStatus.NOT_FOUND)
     }
 
+
     @ExceptionHandler(PitchNotFoundException::class)
     fun handlePitchNotFound(ex: PitchNotFoundException): ResponseEntity<ApiError> {
         return buildErrorResponse(ex, HttpStatus.NOT_FOUND)
+    }
+
+    @ExceptionHandler(DuplicatedReservationException::class)
+    fun handleDuplicatedReservation(ex: DuplicatedReservationException): ResponseEntity<ApiError> {
+        return buildErrorResponse(ex, HttpStatus.CONFLICT)
+    }
+
+    @ExceptionHandler(DuplicatedMatchRegisterException::class)
+    fun handleDuplicatedMatchRegister(ex: DuplicatedMatchRegisterException): ResponseEntity<ApiError> {
+        return buildErrorResponse(ex, HttpStatus.CONFLICT)
     }
 
     @ExceptionHandler
