@@ -5,7 +5,6 @@ import ar.edu.unq.pelotear.repositories.MatchRepository
 import ar.edu.unq.pelotear.service.MatchService
 import ar.edu.unq.pelotear.model.Reservation
 import ar.edu.unq.pelotear.repositories.ReservationRepository
-import ar.edu.unq.pelotear.repositories.UserRepository
 import ar.edu.unq.pelotear.service.ReservationService
 import ar.edu.unq.pelotear.service.UserService
 import jakarta.transaction.Transactional
@@ -26,7 +25,7 @@ open class MatchServiceImpl(
         userDetails: UserDetails,
     ): MatchResponseDTO {
         val user = userService.findByNickname(userDetails.username)
-        val reservation = reservationService.findByIdAndUserId(matchRequestDTO.reservationId, user.id!!)
+        val reservation = reservationService.findByIdAndUserId(matchRequestDTO.turnId, user.id!!)
 
         val match = matchRequestDTO.toModel(reservation)
         val savedPostgresMatch = matchRepository.save(match)

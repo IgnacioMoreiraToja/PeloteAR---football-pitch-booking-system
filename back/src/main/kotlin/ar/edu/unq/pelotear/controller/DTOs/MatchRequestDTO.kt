@@ -2,7 +2,7 @@ package ar.edu.unq.pelotear.controller.DTOs
 
 
 data class MatchRequestDTO(
-    val reservationId: Long,
+    val turnId: Long,
     val goals: Int,
     val assists: Int,
     val localTeamGoals: Int,
