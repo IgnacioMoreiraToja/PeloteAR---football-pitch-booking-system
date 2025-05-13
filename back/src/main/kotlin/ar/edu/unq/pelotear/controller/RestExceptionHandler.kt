@@ -1,6 +1,7 @@
 package ar.edu.unq.pelotear.controller
 
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.ComplexNotFoundException
+import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.DuplicatedReservationException
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.NicknameAlreadyExistsException
 import ar.edu.unq.pelotear.errores.InvalidRefreshTokenException
 import ar.edu.unq.pelotear.errores.PitchNotFoundException
@@ -32,6 +33,11 @@ class RestExceptionHandler {
 
     @ExceptionHandler
     fun handleMethodArgumentNotValidException(ex: MethodArgumentNotValidException): ResponseEntity<ApiError> {
+        return buildErrorResponse(ex, HttpStatus.BAD_REQUEST)
+    }
+
+    @ExceptionHandler
+    fun handleDuplicatedReservation(ex: DuplicatedReservationException): ResponseEntity<ApiError> {
         return buildErrorResponse(ex, HttpStatus.BAD_REQUEST)
     }
 

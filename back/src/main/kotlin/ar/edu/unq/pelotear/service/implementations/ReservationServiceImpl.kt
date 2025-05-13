@@ -1,5 +1,6 @@
 package ar.edu.unq.pelotear.service.implementations
 
+import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.DuplicatedReservationException
 import ar.edu.unq.pelotear.controller.DTOs.*
 import ar.edu.unq.pelotear.errores.ReservationNotFoundException
 import ar.edu.unq.pelotear.model.Pitch
@@ -33,7 +34,7 @@ open class ReservationServiceImpl(
         val user = userService.findByNickname(userDetails.username)
         val pitch = pitchService.findByIdAndComplexId(reservationRequestDTO.fieldID.toLong(), reservationRequestDTO.seatID.toLong())
         val shift = reservationRequestDTO.toModel(user, pitch)
-
+        validateDuplicatedTimeForReservation(user, reservationRequestDTO)
         val savedPostgresReservation = reservationRepository.save(shift)
         user.addReservation(shift)
         userRepository.save(user)
@@ -66,11 +67,16 @@ open class ReservationServiceImpl(
         )
     }
 
+    private fun validateDuplicatedTimeForReservation(user: User, reservationRequestDTO: ReservationRequestDTO) {
+        if (reservationRepository.existsByReservationOwnerIdAndDateAndReservationHour(user.id!!, reservationRequestDTO.date, reservationRequestDTO.hour)) {
+            throw DuplicatedReservationException()
+        }
+    }
+
     private fun Reservation.toResponseDTO(): ReservationResponseDTO {
         return ReservationResponseDTO(
             hours = listOf(this.reservationHour),
             date = this.date,
         )
     }
-
 }

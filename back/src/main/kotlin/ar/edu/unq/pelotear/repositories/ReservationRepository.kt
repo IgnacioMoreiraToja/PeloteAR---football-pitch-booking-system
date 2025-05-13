@@ -10,4 +10,5 @@ interface ReservationRepository : JpaRepository<Reservation, Long> {
 
     fun findAllByReservationOwnerId(reservationOwnerId: Long): List<Reservation>
     fun findByIdAndReservationOwnerId(reservationId: Long, reservationOwnerId: Long): Optional<Reservation>
+    fun existsByReservationOwnerIdAndDateAndReservationHour(reservationOwnerId: Long, reservationDate: Date, reservationHour: String): Boolean
 }
