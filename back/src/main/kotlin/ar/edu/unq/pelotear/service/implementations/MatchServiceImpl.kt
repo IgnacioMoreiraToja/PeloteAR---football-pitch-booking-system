@@ -1,5 +1,6 @@
 package ar.edu.unq.pelotear.service.implementations
 import ar.edu.unq.pelotear.controller.DTOs.*
+import ar.edu.unq.pelotear.errores.DuplicatedMatchRegisterException
 import ar.edu.unq.pelotear.model.Match
 import ar.edu.unq.pelotear.repositories.MatchRepository
 import ar.edu.unq.pelotear.service.MatchService
@@ -8,6 +9,7 @@ import ar.edu.unq.pelotear.repositories.ReservationRepository
 import ar.edu.unq.pelotear.service.ReservationService
 import ar.edu.unq.pelotear.service.UserService
 import jakarta.transaction.Transactional
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Service
 
@@ -17,7 +19,7 @@ open class MatchServiceImpl(
     private val matchRepository: MatchRepository,
     private val userService: UserService,
     private val reservationService: ReservationService,
-    private val reservationRepository: ReservationRepository
+    private val reservationRepository: ReservationRepository,
 ): MatchService {
 
     override fun createMatch(
@@ -26,15 +28,20 @@ open class MatchServiceImpl(
     ): MatchResponseDTO {
         val user = userService.findByNickname(userDetails.username)
         val reservation = reservationService.findByIdAndUserId(matchRequestDTO.turnId, user.id!!)
-
         val match = matchRequestDTO.toModel(reservation)
-        val savedPostgresMatch = matchRepository.save(match)
+
+        val savedPostgresMatch = try {
+            matchRepository.save(match)
+        } catch (ex: DataIntegrityViolationException) {
+            throw DuplicatedMatchRegisterException()
+        }
 
         reservation.assignMatch(match)
         reservationRepository.save(reservation)
 
         return savedPostgresMatch.toResponseDTO()
     }
+
 
     private fun MatchRequestDTO.toModel(reservation: Reservation): Match =
         Match(

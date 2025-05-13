@@ -4,7 +4,11 @@ import jakarta.persistence.*
 import java.util.Date
 
 @Entity
-@Table(name = "reservation")
+@Table(name = "reservation",
+    uniqueConstraints = [
+        UniqueConstraint(columnNames = ["reservation_hour", "date", "pitch_id"])
+    ]
+)
 class Reservation(
 
     @Id

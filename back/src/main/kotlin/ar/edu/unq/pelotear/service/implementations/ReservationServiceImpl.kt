@@ -1,6 +1,7 @@
 package ar.edu.unq.pelotear.service.implementations
 
 import ar.edu.unq.pelotear.controller.DTOs.*
+import ar.edu.unq.pelotear.errores.DuplicatedReservationException
 import ar.edu.unq.pelotear.errores.ReservationNotFoundException
 import ar.edu.unq.pelotear.model.Pitch
 import ar.edu.unq.pelotear.model.Reservation
@@ -12,6 +13,7 @@ import ar.edu.unq.pelotear.service.PitchService
 import ar.edu.unq.pelotear.service.ReservationService
 import ar.edu.unq.pelotear.service.UserService
 import jakarta.transaction.Transactional
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Service
 
@@ -34,7 +36,11 @@ open class ReservationServiceImpl(
         val pitch = pitchService.findByIdAndComplexId(reservationRequestDTO.fieldID.toLong(), reservationRequestDTO.seatID.toLong())
         val shift = reservationRequestDTO.toModel(user, pitch)
 
-        val savedPostgresReservation = reservationRepository.save(shift)
+        val savedPostgresReservation = try {
+            reservationRepository.save(shift)
+        } catch (ex: DataIntegrityViolationException) {
+            throw DuplicatedReservationException()
+        }
         user.addReservation(shift)
         userRepository.save(user)
         pitch.addReservation(shift)
