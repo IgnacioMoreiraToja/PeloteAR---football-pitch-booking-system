@@ -33,11 +33,6 @@ class RestExceptionHandler {
         return buildErrorResponse(ex, HttpStatus.BAD_REQUEST)
     }
 
-    @ExceptionHandler
-    fun handleDuplicatedReservation(ex: DuplicatedReservationException): ResponseEntity<ApiError> {
-        return buildErrorResponse(ex, HttpStatus.BAD_REQUEST)
-    }
-
     @ExceptionHandler(IllegalStateException::class)
     fun handleIllegalState(ex: IllegalStateException): ResponseEntity<ApiError> {
         return buildErrorResponse(ex, HttpStatus.CONFLICT)
@@ -58,8 +53,9 @@ class RestExceptionHandler {
         return buildErrorResponse(ex, HttpStatus.NOT_FOUND)
     }
 
+
     @ExceptionHandler(ComplexNotFoundException::class)
-    fun handleReservationNotFound(ex: ComplexNotFoundException): ResponseEntity<ApiError> {
+    fun handleComplexNotFound(ex: ComplexNotFoundException): ResponseEntity<ApiError> {
         return buildErrorResponse(ex, HttpStatus.NOT_FOUND)
     }
 

@@ -2,7 +2,6 @@ package ar.edu.unq.pelotear.service.implementations
 
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.DuplicatedReservationException
 import ar.edu.unq.pelotear.controller.DTOs.*
-import ar.edu.unq.pelotear.errores.DuplicatedReservationException
 import ar.edu.unq.pelotear.errores.ReservationNotFoundException
 import ar.edu.unq.pelotear.model.Pitch
 import ar.edu.unq.pelotear.model.Reservation
@@ -14,7 +13,6 @@ import ar.edu.unq.pelotear.service.PitchService
 import ar.edu.unq.pelotear.service.ReservationService
 import ar.edu.unq.pelotear.service.UserService
 import jakarta.transaction.Transactional
-import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Service
 
@@ -36,13 +34,11 @@ open class ReservationServiceImpl(
         val user = userService.findByNickname(userDetails.username)
         val pitch = pitchService.findByIdAndComplexId(reservationRequestDTO.fieldID.toLong(), reservationRequestDTO.seatID.toLong())
         val shift = reservationRequestDTO.toModel(user, pitch)
-        validateDuplicatedTimeForReservation(user, reservationRequestDTO)
 
-        val savedPostgresReservation = try {
-            reservationRepository.save(shift)
-        } catch (ex: DataIntegrityViolationException) {
-            throw DuplicatedReservationException()
-        }
+        validateDuplicatedTimeForReservation(user, reservationRequestDTO)
+        validateDuplicatedReservationForDifferentUsers(reservationRequestDTO)
+        val savedPostgresReservation = reservationRepository.save(shift)
+
         user.addReservation(shift)
         userRepository.save(user)
         pitch.addReservation(shift)
@@ -76,6 +72,12 @@ open class ReservationServiceImpl(
 
     private fun validateDuplicatedTimeForReservation(user: User, reservationRequestDTO: ReservationRequestDTO) {
         if (reservationRepository.existsByReservationOwnerIdAndDateAndReservationHour(user.id!!, reservationRequestDTO.date, reservationRequestDTO.hour)) {
+            throw DuplicatedReservationException()
+        }
+    }
+
+    private fun validateDuplicatedReservationForDifferentUsers(reservationRequestDTO: ReservationRequestDTO) {
+        if (reservationRepository.existsByPitchIdAndDateAndReservationHour(reservationRequestDTO.fieldID.toLong(), reservationRequestDTO.date, reservationRequestDTO.hour)) {
             throw DuplicatedReservationException()
         }
     }
