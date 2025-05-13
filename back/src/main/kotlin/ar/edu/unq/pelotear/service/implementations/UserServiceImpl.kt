@@ -1,10 +1,13 @@
 package ar.edu.unq.pelotear.service.implementations
 
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.NicknameAlreadyExistsException
+import ar.edu.unq.pelotear.controller.DTOs.StatsDTO
 import ar.edu.unq.pelotear.errores.UserNotFoundException
 import ar.edu.unq.pelotear.model.User
+import ar.edu.unq.pelotear.repositories.MatchRepository
 import ar.edu.unq.pelotear.repositories.UserRepository
 import ar.edu.unq.pelotear.service.UserService
+import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -13,7 +16,8 @@ import org.springframework.transaction.annotation.Transactional
 @Transactional
 open class UserServiceImpl(
     private val userRepository: UserRepository,
-    private val encoder: PasswordEncoder
+    private val encoder: PasswordEncoder,
+    private val matchRepository: MatchRepository
 ): UserService {
 
     override fun createUser(user: User): User {
@@ -33,6 +37,11 @@ open class UserServiceImpl(
     override fun findByID(id: String): User? {
         return userRepository.findById(id)
             .orElseThrow { UserNotFoundException() }
+    }
+
+    override fun getUserStats(userDetails: UserDetails): StatsDTO {
+        val user = userRepository.findByNickname(userDetails.username)
+    return matchRepository.getStatsByUserId(user?.id!!) ?: throw UserNotFoundException()
     }
 
     override fun deleteUser(id: String) {
