@@ -193,7 +193,7 @@ class MatchServiceImplTest {
             fieldID = pitch.id!!,
         )
         reservationService.createReservation(reservationRequest, userDetails2)
-        val reservation = reservationService.getAllShiftsFromUser(userDetails2)[1]
+        val reservation = reservationService.getAllShiftsFromUser(userDetails2)[0]
         val matchRequest = MatchRequestDTO(
             turnId = reservation.id,
             goals = 8,
