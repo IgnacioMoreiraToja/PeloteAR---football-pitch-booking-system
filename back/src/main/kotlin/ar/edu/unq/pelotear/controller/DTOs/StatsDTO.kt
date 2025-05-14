@@ -6,5 +6,6 @@ data class StatsDTO (
     val assists: Long?,
     val matchesPlayed: Long?,
     val matchesWon: Long?,
-    val matchesLost: Long?
+    val matchesLost: Long?,
+    val favoriteComplexName: String?
 )

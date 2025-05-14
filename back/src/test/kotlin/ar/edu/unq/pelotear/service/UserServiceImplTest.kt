@@ -210,7 +210,7 @@ class UserServiceImplTest {
         assertEquals(2, statsDTO.assists)
         assertEquals(0, statsDTO.matchesWon)
         assertEquals(1, statsDTO.matchesLost)
-        // assertEquals(complexCreado.name, statsDTO.favoriteComplexName)
+        assertEquals(pitch.complex?.name, statsDTO.favoriteComplexName)
     }
 
     @AfterEach
