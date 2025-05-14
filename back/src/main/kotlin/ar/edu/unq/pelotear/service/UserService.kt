@@ -10,5 +10,5 @@ interface UserService {
     fun findByID(id: String): User?
     fun deleteUser(id: String)
     fun findByNickname(nickname: String): User
-    fun getUserStats(userDetails: UserDetails): StatsDTO?
+    fun getUserStats(userDetails: UserDetails): StatsDTO
 }
