@@ -41,7 +41,14 @@ open class UserServiceImpl(
 
     override fun getUserStats(userDetails: UserDetails): StatsDTO {
         val user = userRepository.findByNickname(userDetails.username)
-    return matchRepository.getStatsByUserId(user?.id!!) ?: throw UserNotFoundException()
+    val stats = matchRepository.getStatsByUserId(user?.id!!) ?: throw UserNotFoundException()
+        return StatsDTO(
+            userId = stats.userId ,
+            goals = stats.goals?: 0,
+            assists = stats.assists?: 0,
+            matchesPlayed = stats.matchesPlayed?: 0,
+            matchesWon = stats.matchesWon ?: 0,
+            matchesLost = stats.matchesLost ?: 0)
     }
 
     override fun deleteUser(id: String) {
