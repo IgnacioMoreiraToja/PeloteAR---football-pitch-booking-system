@@ -32,7 +32,7 @@ open class ReservationServiceImpl(
     ): ReservationResponseDTO {
 
         val user = userService.findByNickname(userDetails.username)
-        val pitch = pitchService.findByIdAndComplexId(reservationRequestDTO.fieldID.toLong(), reservationRequestDTO.seatID.toLong())
+        val pitch = pitchService.findByIdAndComplexId(reservationRequestDTO.fieldID, reservationRequestDTO.seatID)
         val shift = reservationRequestDTO.toModel(user, pitch)
 
         validateDuplicatedTimeForReservation(user, reservationRequestDTO)

@@ -1,8 +1,6 @@
 package ar.edu.unq.pelotear.controller
 
-import ar.edu.unq.pelotear.controller.DTOs.CreateUserDTO
-import ar.edu.unq.pelotear.controller.DTOs.LoginUserDTO
-import ar.edu.unq.pelotear.controller.DTOs.UserDTO
+import ar.edu.unq.pelotear.controller.DTOs.*
 import ar.edu.unq.pelotear.model.User
 import ar.edu.unq.pelotear.service.AuthenticationService
 import ar.edu.unq.pelotear.service.UserService
@@ -15,6 +13,8 @@ import jakarta.validation.Valid
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.*
 
 @RestController
@@ -92,10 +92,15 @@ class UserController(
             .map { it.toDTO() }
     }
 
-    @GetMapping("/id")
+    @GetMapping("/{id}")
     fun getUserById(@PathVariable id: String): UserDTO? {
         return userService.findByID(id)
             ?.toDTO()
+    }
+
+    @GetMapping("/stats")
+    fun getUserStats(@AuthenticationPrincipal userDetails: UserDetails): StatsDTO? {
+        return userService.getUserStats(userDetails)
     }
 
     @DeleteMapping("/{id}")
