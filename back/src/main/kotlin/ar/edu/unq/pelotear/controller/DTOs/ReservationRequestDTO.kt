@@ -6,6 +6,6 @@ import java.util.*
 data class ReservationRequestDTO(
     var date: Date,
     var hour: String,
-    var seatID: Int,
-    var fieldID: Int
+    var seatID: Long,
+    var fieldID: Long
 )
