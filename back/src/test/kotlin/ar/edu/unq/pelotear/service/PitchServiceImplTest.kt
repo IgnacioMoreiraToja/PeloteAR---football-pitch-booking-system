@@ -281,13 +281,6 @@ open class PitchServiceImplTest {
 
     }
 
-    @Test
-    fun `generar stats satisfactoriamente`() {
-        val stats = userService.getUserStats(userDetails1)
-        assertEquals(0, stats?.goals)
-        println(stats)
-    }
-
     @AfterEach
     fun `delete All`() {
         pitchRepository.deleteAll()
