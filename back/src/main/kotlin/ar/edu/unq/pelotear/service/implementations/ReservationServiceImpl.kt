@@ -44,9 +44,8 @@ open class ReservationServiceImpl(
         val savedPostgresReservation = reservationRepository.save(shift)
 
         user.addReservation(shift)
-        userRepository.save(user)
         pitch.addReservation(shift)
-        pitchRepository.save(pitch)
+
 
         return savedPostgresReservation.toResponseDTO()
 
@@ -68,24 +67,26 @@ open class ReservationServiceImpl(
     override fun deleteReservationById(reservationId: Long, userDetails: UserDetails): ReservationDTO {
         val user = userService.findByNickname(userDetails.username)
         val reservation = this.findByIdAndUserId(reservationId, user.id!!)
+        val pitch = pitchService.findByIdAndComplexId(reservation.pitch?.id!!, reservation.pitch?.complex?.id!!)
+
         this.validateThereIsTimeToDelete(reservation)
+
         reservationRepository.deleteById(reservationId)
-        reservation.pitch?.removeReservation(reservation)
-        pitchRepository.save(reservation.pitch!!)
+
+        pitch.removeReservation(reservation)
         user.removeReservation(reservation)
-        userRepository.save(user)
+
         return ReservationDTO.fromModel(reservation)
     }
 
     private fun validateThereIsTimeToDelete(reservation: Reservation) {
-        val currentTimeWith3HoursLimit = LocalDateTime.now().plusHours(3)
         val reservationDate = reservation.date.toInstant()
             .atZone(ZoneId.systemDefault())
             .toLocalDate()
         val reservationHour = LocalTime.parse(reservation.reservationHour)
         val reservationDateTime = LocalDateTime.of(reservationDate, reservationHour)
 
-        if (currentTimeWith3HoursLimit.isBefore(reservationDateTime)) {
+        if (reservationDateTime.isBefore(LocalDateTime.now().plusHours(3))) {
             throw ForbiddenToCancelReservation()
         }
     }
