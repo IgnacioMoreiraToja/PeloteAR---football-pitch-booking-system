@@ -2,6 +2,7 @@ package ar.edu.unq.pelotear.service.implementations
 
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.DuplicatedReservationException
 import ar.edu.unq.pelotear.controller.DTOs.*
+import ar.edu.unq.pelotear.errores.ForbiddenToCancelReservation
 import ar.edu.unq.pelotear.errores.ReservationNotFoundException
 import ar.edu.unq.pelotear.model.Pitch
 import ar.edu.unq.pelotear.model.Reservation
@@ -15,6 +16,9 @@ import ar.edu.unq.pelotear.service.UserService
 import jakarta.transaction.Transactional
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Service
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
 
 @Service
 @Transactional
@@ -61,6 +65,33 @@ open class ReservationServiceImpl(
             .orElseThrow{ ReservationNotFoundException() }
     }
 
+    override fun deleteReservationById(reservationId: Long, userDetails: UserDetails): ReservationDTO {
+        val user = userService.findByNickname(userDetails.username)
+        val reservation = this.findByIdAndUserId(reservationId, user.id!!)
+        this.validateThereIsTimeToDelete(reservation)
+        reservationRepository.deleteById(reservationId)
+        reservation.pitch?.removeReservation(reservation)
+        pitchRepository.save(reservation.pitch!!)
+        user.removeReservation(reservation)
+        userRepository.save(user)
+        return ReservationDTO.fromModel(reservation)
+    }
+
+    private fun validateThereIsTimeToDelete(reservation: Reservation) {
+        val currentTimeWith3HoursLimit = LocalDateTime.now().plusHours(3)
+        val reservationDate = reservation.date.toInstant()
+            .atZone(ZoneId.systemDefault())
+            .toLocalDate()
+        val reservationHour = LocalTime.parse(reservation.reservationHour)
+        val reservationDateTime = LocalDateTime.of(reservationDate, reservationHour)
+
+        if (currentTimeWith3HoursLimit.isBefore(reservationDateTime)) {
+            throw ForbiddenToCancelReservation()
+        }
+    }
+
+
+
     private fun ReservationRequestDTO.toModel(user: User, pitch: Pitch): Reservation {
         return Reservation(
             date = this.date,
@@ -77,7 +108,7 @@ open class ReservationServiceImpl(
     }
 
     private fun validateDuplicatedReservationForDifferentUsers(reservationRequestDTO: ReservationRequestDTO) {
-        if (reservationRepository.existsByPitchIdAndDateAndReservationHour(reservationRequestDTO.fieldID.toLong(), reservationRequestDTO.date, reservationRequestDTO.hour)) {
+        if (reservationRepository.existsByPitchIdAndDateAndReservationHour(reservationRequestDTO.fieldID, reservationRequestDTO.date, reservationRequestDTO.hour)) {
             throw DuplicatedReservationException()
         }
     }

@@ -8,7 +8,8 @@ data class ReservationDTO(
     val hour: String,
     val date: Date,
     val pitch: SimplePitchDTO,
-    val complex: SimpleComplexDTO
+    val complex: SimpleComplexDTO,
+    val wasPlayed: Boolean
 )  {companion object {
     fun fromModel(reservation: Reservation): ReservationDTO {
         return ReservationDTO(
@@ -16,7 +17,8 @@ data class ReservationDTO(
             hour = reservation.reservationHour,
             date = reservation.date,
             pitch = SimplePitchDTO.fromModel(reservation.pitch!!),
-            complex = SimpleComplexDTO.fromModel(reservation.pitch!!.complex!!)
+            complex = SimpleComplexDTO.fromModel(reservation.pitch!!.complex!!),
+            wasPlayed = reservation.match != null
         )
     }
 }}

@@ -43,6 +43,11 @@ class RestExceptionHandler {
         return buildErrorResponse(ex, HttpStatus.UNAUTHORIZED)
     }
 
+    @ExceptionHandler(ForbiddenToCancelReservation::class)
+    fun handleForbiddenToCancelReservation(ex: ForbiddenToCancelReservation): ResponseEntity<ApiError> {
+        return buildErrorResponse(ex, HttpStatus.FORBIDDEN)
+    }
+
     @ExceptionHandler(NicknameAlreadyExistsException::class)
     fun handleNicknameExists(ex: NicknameAlreadyExistsException): ResponseEntity<ApiError> {
         return buildErrorResponse(ex, HttpStatus.CONFLICT)
