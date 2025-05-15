@@ -235,7 +235,7 @@ class ReservationServiceImplTest {
         )
         reservationService.createReservation(reservationRequest, userDetails2)
         reservationService.createReservation(reservationRequest2, userDetails1)
-        assertEquals(2, reservationService.getAllShiftsFromOwnerBySeatAndField(userDetails1, pitch.complex?.id!!, pitch.id!!).size)
+        assertEquals(2, reservationService.getAllShiftsFromOwnerBySeatAndFieldFor7Days(userDetails1, pitch.complex?.id!!, pitch.id!!).size)
     }
 
     @Test
@@ -255,7 +255,31 @@ class ReservationServiceImplTest {
         )
         reservationService.createReservation(reservationRequest, userDetails2)
         reservationService.createReservation(reservationRequest2, userDetails1)
-        assertEquals(1, reservationService.getAllShiftsFromOwnerBySeatAndField(userDetails1, pitch.complex?.id!!, pitch.id!!).size)
+        assertEquals(1, reservationService.getAllShiftsFromOwnerBySeatAndFieldFor7Days(userDetails1, pitch.complex?.id!!, pitch.id!!).size)
+    }
+
+    @Test
+    fun `borrar reserva exitosamente`(){
+        val pitch = pitchService.createPitch(createPitch, file, userDetails1)
+        val reservationRequest = ReservationRequestDTO(
+            date = Date.from(Instant.now().plus(1, ChronoUnit.DAYS)),
+            hour = "16:00",
+            seatID = createPitch.complexID,
+            fieldID = pitch.id!!,
+        )
+        val reservationRequest2 = ReservationRequestDTO(
+            date = Date.from(Instant.now().plus(1, ChronoUnit.DAYS)),
+            hour = "17:00",
+            seatID = createPitch.complexID,
+            fieldID = pitch.id!!,
+        )
+        val res1 = reservationService.createReservation(reservationRequest, userDetails2)
+        val res2 = reservationService.createReservation(reservationRequest2, userDetails2)
+        assertEquals(2, reservationService.getAllShiftsFromOwnerBySeatAndFieldFor7Days(userDetails1, pitch.complex?.id!!, pitch.id!!).size)
+        reservationService.deleteReservationById(res1.id, userDetails1) // BORRO COMO DUENIO
+        assertEquals(1, reservationService.getAllShiftsFromOwnerBySeatAndFieldFor7Days(userDetails1, pitch.complex?.id!!, pitch.id!!).size)
+        reservationService.deleteReservationById(res2.id, userDetails2) // BORRO COMO USER
+        assertEquals(0, reservationService.getAllShiftsFromOwnerBySeatAndFieldFor7Days(userDetails1, pitch.complex?.id!!, pitch.id!!).size)
     }
 
 

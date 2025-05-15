@@ -59,7 +59,7 @@ open class ReservationServiceImpl(
         return reservationsDTOs
     }
 
-    override fun getAllShiftsFromOwnerBySeatAndField(userDetails: UserDetails, seatId: Long, fieldId: Long): List<ReservationDTO> {
+    override fun getAllShiftsFromOwnerBySeatAndFieldFor7Days(userDetails: UserDetails, seatId: Long, fieldId: Long): List<ReservationDTO> {
         val user = userService.findByNickname(userDetails.username)
         val reservations = reservationRepository.findAllBySeatIdAndFieldId(seatId, fieldId)
         val reservationsForSevenDays = this.filterReservationsForSevenDays(reservations)
@@ -68,6 +68,11 @@ open class ReservationServiceImpl(
     }
 
 
+    override fun findByIdAndUserIdOrComplexOwnerId(reservationId: Long, userId: Long): Reservation {
+        return reservationRepository.findByIdAndReservationOwnerIdOrComplexOwnerId(reservationId, userId)
+            .orElseThrow{ ReservationNotFoundException() }
+    }
+
     override fun findByIdAndUserId(reservationId: Long, userId: Long): Reservation {
         return reservationRepository.findByIdAndReservationOwnerId(reservationId, userId)
             .orElseThrow{ ReservationNotFoundException() }
@@ -75,7 +80,7 @@ open class ReservationServiceImpl(
 
     override fun deleteReservationById(reservationId: Long, userDetails: UserDetails): List<ReservationDTO> {
         val user = userService.findByNickname(userDetails.username)
-        val reservation = this.findByIdAndUserId(reservationId, user.id!!)
+        val reservation = this.findByIdAndUserIdOrComplexOwnerId(reservationId, user.id!!)
         val pitch = pitchService.findByIdAndComplexId(reservation.pitch?.id!!, reservation.pitch?.complex?.id!!)
 
         this.validateThereIsTimeToDelete(reservation)

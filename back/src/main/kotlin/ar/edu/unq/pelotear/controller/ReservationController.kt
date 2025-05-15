@@ -123,7 +123,7 @@ class ReservationController(
                                 @PathVariable("seatId") seatId: Long,
                                 @PathVariable("fieldId") fieldId: Long)
             : ResponseEntity<List<ReservationDTO>> {
-        val reservations = reservationService.getAllShiftsFromOwnerBySeatAndField(userDetails, seatId, fieldId)
+        val reservations = reservationService.getAllShiftsFromOwnerBySeatAndFieldFor7Days(userDetails, seatId, fieldId)
         return ResponseEntity.ok(reservations)
     }
 
