@@ -49,7 +49,7 @@ open class UserServiceImpl(
             matchesPlayed = stats.matchesPlayed?: 0,
             matchesWon = stats.matchesWon ?: 0,
             matchesLost = stats.matchesLost ?: 0,
-            favoriteComplexName = stats.favoriteComplexName ?: "Sede no disponible",)
+            favoriteComplexName = stats.favoriteComplexName)
     }
 
     override fun deleteUser(id: String) {
