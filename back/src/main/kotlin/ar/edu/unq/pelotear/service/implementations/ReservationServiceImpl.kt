@@ -116,6 +116,7 @@ open class ReservationServiceImpl(
 
     private fun Reservation.toResponseDTO(): ReservationResponseDTO {
         return ReservationResponseDTO(
+            id = this.id!!,
             hours = listOf(this.reservationHour),
             date = this.date,
         )
