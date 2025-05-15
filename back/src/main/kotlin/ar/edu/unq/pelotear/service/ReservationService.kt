@@ -11,4 +11,5 @@ interface ReservationService {
     fun getAllShiftsFromUser(userDetails: UserDetails): List<ReservationDTO>
     fun findByIdAndUserId(reservationId: Long, userId: Long): Reservation
     fun deleteReservationById(reservationId: Long, userDetails: UserDetails): List<ReservationDTO>
+    fun getAllShiftsFromOwnerBySeatAndField(userDetails: UserDetails, seatId: Long, fieldId: Long): List<ReservationDTO>
 }

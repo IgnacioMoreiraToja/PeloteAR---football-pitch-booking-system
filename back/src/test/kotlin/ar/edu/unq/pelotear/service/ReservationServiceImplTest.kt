@@ -218,6 +218,47 @@ class ReservationServiceImplTest {
         assertEquals(1, reservationService.getAllShiftsFromUser(userDetails2).size)
     }
 
+    @Test
+    fun `obtener todas las reservas de una cancha de un duenio`(){
+        val pitch = pitchService.createPitch(createPitch, file, userDetails1)
+        val reservationRequest = ReservationRequestDTO(
+            date = Date.from(Instant.now().plus(1, ChronoUnit.DAYS)),
+            hour = "16:00",
+            seatID = createPitch.complexID,
+            fieldID = pitch.id!!,
+        )
+        val reservationRequest2 = ReservationRequestDTO(
+            date = Date.from(Instant.now().plus(1, ChronoUnit.DAYS)),
+            hour = "17:00",
+            seatID = createPitch.complexID,
+            fieldID = pitch.id!!,
+        )
+        reservationService.createReservation(reservationRequest, userDetails2)
+        reservationService.createReservation(reservationRequest2, userDetails1)
+        assertEquals(2, reservationService.getAllShiftsFromOwnerBySeatAndField(userDetails1, pitch.complex?.id!!, pitch.id!!).size)
+    }
+
+    @Test
+    fun `obtener todas las reservas de una cancha de un duenio solo de hoy hasta dentro de 7 dias`(){
+        val pitch = pitchService.createPitch(createPitch, file, userDetails1)
+        val reservationRequest = ReservationRequestDTO(
+            date = Date.from(Instant.now().minus(1, ChronoUnit.DAYS)),
+            hour = "16:00",
+            seatID = createPitch.complexID,
+            fieldID = pitch.id!!,
+        )
+        val reservationRequest2 = ReservationRequestDTO(
+            date = Date.from(Instant.now().plus(1, ChronoUnit.DAYS)),
+            hour = "17:00",
+            seatID = createPitch.complexID,
+            fieldID = pitch.id!!,
+        )
+        reservationService.createReservation(reservationRequest, userDetails2)
+        reservationService.createReservation(reservationRequest2, userDetails1)
+        assertEquals(1, reservationService.getAllShiftsFromOwnerBySeatAndField(userDetails1, pitch.complex?.id!!, pitch.id!!).size)
+    }
+
+
     @AfterEach
     fun `delete All`() {
         matchRepository.deleteAll()

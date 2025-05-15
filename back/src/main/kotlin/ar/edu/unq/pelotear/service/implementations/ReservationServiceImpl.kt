@@ -59,6 +59,15 @@ open class ReservationServiceImpl(
         return reservationsDTOs
     }
 
+    override fun getAllShiftsFromOwnerBySeatAndField(userDetails: UserDetails, seatId: Long, fieldId: Long): List<ReservationDTO> {
+        val user = userService.findByNickname(userDetails.username)
+        val reservations = reservationRepository.findAllBySeatIdAndFieldId(seatId, fieldId)
+        val reservationsForSevenDays = this.filterReservationsForSevenDays(reservations)
+        val reservationsDTOs = reservationsForSevenDays.map { res -> ReservationDTO.fromModel(res) }
+        return reservationsDTOs
+    }
+
+
     override fun findByIdAndUserId(reservationId: Long, userId: Long): Reservation {
         return reservationRepository.findByIdAndReservationOwnerId(reservationId, userId)
             .orElseThrow{ ReservationNotFoundException() }
@@ -91,6 +100,21 @@ open class ReservationServiceImpl(
 
         if (reservationDateTime.isBefore(LocalDateTime.now().plusHours(3))) {
             throw ForbiddenToCancelReservation()
+        }
+    }
+
+    private fun filterReservationsForSevenDays(reservations: List<Reservation>): List<Reservation> {
+        val currentLocalDateTime = LocalDateTime.now()
+        val sevenDaysLater = currentLocalDateTime.plusDays(7)
+
+        return reservations.filter { reservation ->
+            val reservationDate = reservation.date.toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate()
+            val reservationHour = LocalTime.parse(reservation.reservationHour)
+            val reservationDateTime = LocalDateTime.of(reservationDate, reservationHour)
+
+            reservationDateTime.isAfter(currentLocalDateTime) && reservationDateTime.isBefore(sevenDaysLater)
         }
     }
 
