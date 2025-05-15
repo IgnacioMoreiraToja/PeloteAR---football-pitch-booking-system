@@ -92,6 +92,41 @@ class ReservationController(
         return ResponseEntity.ok(reservations)
     }
 
+    @GetMapping("/{seatId}/{fieldId}")
+    @Operation(
+        summary = "Get all reservations by its seat id and field id",
+        description = "Returns a reservation based on the provided seat ID and field ID.",
+        responses = [
+            ApiResponse(
+                responseCode = "200",
+                description = "Reservations found",
+                content = [Content(schema = Schema(implementation = ReservationDTO::class))]
+            ),
+            ApiResponse(
+                responseCode = "404",
+                description = "Reservations not found",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "403",
+                description = "Forbidden: User is not the owner",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "500",
+                description = "Server error",
+                content = [Content(schema = Schema(implementation = String::class))]
+            )
+        ]
+    )
+    fun getAllShiftsFromOwner(@AuthenticationPrincipal userDetails: UserDetails,
+                                @PathVariable("seatId") seatId: Long,
+                                @PathVariable("fieldId") fieldId: Long)
+            : ResponseEntity<List<ReservationDTO>> {
+        val reservations = reservationService.getAllShiftsFromOwnerBySeatAndFieldFor7Days(userDetails, seatId, fieldId)
+        return ResponseEntity.ok(reservations)
+    }
+
     @DeleteMapping("/{reservationId}")
     @Operation(
         summary = "Delete a reservation by its id",
