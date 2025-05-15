@@ -11,11 +11,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.core.userdetails.UserDetails
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/shifts")
@@ -92,8 +88,43 @@ class ReservationController(
         ]
     )
     fun getAllShiftsFromUser(@AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<List<ReservationDTO>> {
-        var reservations = reservationService.getAllShiftsFromUser(userDetails)
+        val reservations = reservationService.getAllShiftsFromUser(userDetails)
         return ResponseEntity.ok(reservations)
+    }
+
+    @DeleteMapping("/{reservationId}")
+    @Operation(
+        summary = "Delete a reservation by its id",
+        description = "Deletes a pitch based on the provided seat ID and pitch ID.",
+        responses = [
+            ApiResponse(
+                responseCode = "200",
+                description = "Reservation deleted successfully",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "404",
+                description = "Reservation not found",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "403",
+                description = "Forbidden: User is not the owner",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "500",
+                description = "Server error",
+                content = [Content(schema = Schema(implementation = String::class))]
+            )
+        ]
+    )
+    fun deletePitchBySeatAndId(
+        @PathVariable("reservationId") reservationId: Long,
+        @AuthenticationPrincipal userDetails: UserDetails
+    ): ResponseEntity<List<ReservationDTO>> {
+        val response = reservationService.deleteReservationById(reservationId, userDetails)
+        return ResponseEntity.ok(response)
     }
 
 }

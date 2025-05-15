@@ -50,12 +50,10 @@ class Pitch(
     }
 
     fun addReservation(reservation: Reservation) {
-        reservation.pitch = this
         reservations.add(reservation)
     }
 
     fun removeReservation(reservation: Reservation) {
-        reservation.pitch = null
         reservations.remove(reservation)
     }
 

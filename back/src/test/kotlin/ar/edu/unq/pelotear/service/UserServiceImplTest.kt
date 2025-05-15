@@ -21,6 +21,7 @@ import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.util.Date
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @SpringBootTest
 @Testcontainers
@@ -97,8 +98,6 @@ class UserServiceImplTest {
     private lateinit var createPitch: PitchRequestDTO
     private lateinit var createPitch2: PitchRequestDTO
     private lateinit var createPitch3: PitchRequestDTO
-    private lateinit var complexCreado: ComplexResponseDTO
-    private lateinit var complex2Creado: ComplexResponseDTO
 
     @BeforeEach
     fun `set up`() {
@@ -175,11 +174,20 @@ class UserServiceImplTest {
             extraComments = "Iluminacion led"
         )
         createPitch2 = PitchRequestDTO(
-            complex2Creado.id!!,
+            complexCreado.id!!,
             name = "La segunda canchita",
             playerCapacity = 11,
             surfaceType = Surface.PARQUET,
             isIndoor = true,
+            price = 30000.00,
+            extraComments = ""
+        )
+        createPitch3 = PitchRequestDTO(
+            complex2Creado.id!!,
+            name = "La tercera canchita",
+            playerCapacity = 7,
+            surfaceType = Surface.NATURAL_GRASS,
+            isIndoor = false,
             price = 30000.00,
             extraComments = ""
         )
@@ -194,8 +202,7 @@ class UserServiceImplTest {
             seatID = createPitch.complexID,
             fieldID = pitch.id!!,
         )
-        reservationService.createReservation(reservationRequest, userDetails2)
-        val reservation = reservationService.getAllShiftsFromUser(userDetails2)[0]
+        val reservation = reservationService.createReservation(reservationRequest, userDetails2)
         val matchRequest = MatchRequestDTO(
             turnId = reservation.id,
             goals = 8,
@@ -211,6 +218,70 @@ class UserServiceImplTest {
         assertEquals(0, statsDTO.matchesWon)
         assertEquals(1, statsDTO.matchesLost)
         assertEquals(pitch.complex?.name, statsDTO.favoriteComplexName)
+    }
+
+    @Test
+    fun `cargar 3 partidos a un usuario y buscas estadisticas`() {
+        val pitch = pitchService.createPitch(createPitch, file, userDetails1)
+        val pitch2 = pitchService.createPitch(createPitch2, file, userDetails1)
+        val pitch3 = pitchService.createPitch(createPitch3, file, userDetails1)
+        val reservationRequest = ReservationRequestDTO(
+            date = Date(),
+            hour = "16:00",
+            seatID = createPitch.complexID,
+            fieldID = pitch.id!!,
+        )
+        val reservationRequest2 = ReservationRequestDTO(
+            date = Date(),
+            hour = "19:00",
+            seatID = createPitch2.complexID,
+            fieldID = pitch2.id!!,
+        )
+        val reservationRequest3 = ReservationRequestDTO(
+            date = Date(),
+            hour = "20:00",
+            seatID = createPitch3.complexID,
+            fieldID = pitch3.id!!,
+        )
+        val reservation1 = reservationService.createReservation(reservationRequest, userDetails2)
+        val reservation2 = reservationService.createReservation(reservationRequest2, userDetails2)
+        val reservation3 = reservationService.createReservation(reservationRequest3, userDetails2)
+        val matchRequest1 = MatchRequestDTO(
+            turnId = reservation1.id,
+            goals = 8,
+            assists = 2,
+            localTeamGoals = 15,
+            visitorTeamGoals = 11
+        )
+        val matchRequest2 = MatchRequestDTO(
+            turnId = reservation2.id,
+            goals = 8,
+            assists = 2,
+            localTeamGoals = 10,
+            visitorTeamGoals = 11
+        )
+        val matchRequest3 = MatchRequestDTO(
+            turnId = reservation3.id,
+            goals = 8,
+            assists = 2,
+            localTeamGoals = 10,
+            visitorTeamGoals = 11
+        )
+
+        matchService.createMatch(matchRequest1, userDetails2)
+        matchService.createMatch(matchRequest2, userDetails2)
+        matchService.createMatch(matchRequest3, userDetails2)
+
+        val statsDTO = userService.getUserStats(userDetails2)
+        assertEquals(24, statsDTO.goals)
+        assertEquals(6, statsDTO.assists)
+        assertEquals(3, statsDTO.matchesPlayed)
+        assertEquals(1, statsDTO.matchesWon)
+        assertEquals(2, statsDTO.matchesLost)
+        assertEquals(pitch.complex?.name, statsDTO.favoriteComplexName)
+        assertEquals(pitch2.complex?.name, statsDTO.favoriteComplexName)
+        assertTrue(statsDTO.favoriteComplexName != pitch3.complex?.name)
+
     }
 
     @AfterEach
