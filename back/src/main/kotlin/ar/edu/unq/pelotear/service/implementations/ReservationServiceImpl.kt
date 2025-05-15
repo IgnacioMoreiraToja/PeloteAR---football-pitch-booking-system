@@ -64,7 +64,7 @@ open class ReservationServiceImpl(
             .orElseThrow{ ReservationNotFoundException() }
     }
 
-    override fun deleteReservationById(reservationId: Long, userDetails: UserDetails): ReservationDTO {
+    override fun deleteReservationById(reservationId: Long, userDetails: UserDetails): List<ReservationDTO> {
         val user = userService.findByNickname(userDetails.username)
         val reservation = this.findByIdAndUserId(reservationId, user.id!!)
         val pitch = pitchService.findByIdAndComplexId(reservation.pitch?.id!!, reservation.pitch?.complex?.id!!)
@@ -76,7 +76,10 @@ open class ReservationServiceImpl(
         pitch.removeReservation(reservation)
         user.removeReservation(reservation)
 
-        return ReservationDTO.fromModel(reservation)
+        val reservations = reservationRepository.findAllByReservationOwnerId(user.id)
+        val reservationsDTOs = reservations.map { res -> ReservationDTO.fromModel(res) }
+
+        return reservationsDTOs
     }
 
     private fun validateThereIsTimeToDelete(reservation: Reservation) {

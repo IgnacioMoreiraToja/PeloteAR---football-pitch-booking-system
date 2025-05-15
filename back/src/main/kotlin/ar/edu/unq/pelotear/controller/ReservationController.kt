@@ -122,7 +122,7 @@ class ReservationController(
     fun deletePitchBySeatAndId(
         @PathVariable("reservationId") reservationId: Long,
         @AuthenticationPrincipal userDetails: UserDetails
-    ): ResponseEntity<ReservationDTO> {
+    ): ResponseEntity<List<ReservationDTO>> {
         val response = reservationService.deleteReservationById(reservationId, userDetails)
         return ResponseEntity.ok(response)
     }
