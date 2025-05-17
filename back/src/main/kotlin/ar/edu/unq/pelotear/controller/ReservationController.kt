@@ -154,7 +154,7 @@ class ReservationController(
             )
         ]
     )
-    fun deletePitchBySeatAndId(
+    fun deleteReservationById(
         @PathVariable("reservationId") reservationId: Long,
         @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<List<ReservationDTO>> {
