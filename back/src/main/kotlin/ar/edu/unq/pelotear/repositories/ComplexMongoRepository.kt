@@ -12,4 +12,5 @@ interface ComplexMongoRepository : MongoRepository<ComplexMongo, String> {
 
     fun findByLocationNear(location: Point, distance: Distance): List<ComplexMongo>
     fun deleteByComplexId (complexId: Long)
+    fun findByComplexId(complexId: Long) : ComplexMongo
 }

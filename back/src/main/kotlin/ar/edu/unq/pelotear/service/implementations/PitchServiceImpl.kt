@@ -1,7 +1,7 @@
 package ar.edu.unq.pelotear.service.implementations
 
 import ar.edu.unq.pelotear.ar.edu.unq.pelotear.controller.DTOs.UpdatePitchDTO
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.ComplexNotFoundException
+import ar.edu.unq.pelotear.errores.ComplexNotFoundException
 import ar.edu.unq.pelotear.controller.DTOs.PitchRequestDTO
 import ar.edu.unq.pelotear.errores.PitchNotFoundException
 import ar.edu.unq.pelotear.model.Pitch
