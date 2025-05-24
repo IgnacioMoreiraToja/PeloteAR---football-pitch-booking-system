@@ -2,6 +2,7 @@ package ar.edu.unq.pelotear.controller
 
 import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
 import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
+import ar.edu.unq.pelotear.controller.DTOs.UpdateComplexDTO
 import ar.edu.unq.pelotear.service.ComplexService
 import ar.edu.unq.pelotear.service.UserService
 import io.swagger.v3.oas.annotations.Operation
@@ -172,4 +173,36 @@ class ComplexController(
         val complexes = complexService.getComplexesByOwner(userDetails)
         return ResponseEntity.ok(complexes)
     }
+
+    @PatchMapping("/edit")
+    @Operation(
+        summary = "Edit an existing complex",
+        description = "Allows the owner to update name, location, hours, phone, and image of a complex",
+        responses = [
+            ApiResponse(
+                responseCode = "200",
+                description = "Complex updated successfully",
+                content = [Content(schema = Schema(implementation = ComplexResponseDTO::class))]
+            ),
+            ApiResponse(
+                responseCode = "400",
+                description = "Invalid data or user not owner",
+                content = [Content(schema = Schema(implementation = String::class))]
+            ),
+            ApiResponse(
+                responseCode = "404",
+                description = "Complex not found",
+                content = [Content(schema = Schema(implementation = String::class))]
+            )
+        ]
+    )
+    fun updateComplex(
+        @RequestPart("data") @Valid updateDTO: UpdateComplexDTO,
+        @RequestPart("image", required = false) imageFile: MultipartFile?,
+        @AuthenticationPrincipal userDetails: UserDetails
+    ): ResponseEntity<ComplexResponseDTO> {
+        val response = complexService.updateComplex(updateDTO, imageFile, userDetails)
+        return ResponseEntity.status(HttpStatus.OK).body(response)
+    }
+
 }
