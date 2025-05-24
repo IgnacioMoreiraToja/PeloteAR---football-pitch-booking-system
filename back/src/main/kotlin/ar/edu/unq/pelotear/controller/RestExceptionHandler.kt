@@ -1,8 +1,5 @@
 package ar.edu.unq.pelotear.controller
 
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.ComplexNotFoundException
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.DuplicatedReservationException
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.NicknameAlreadyExistsException
 import ar.edu.unq.pelotear.errores.*
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -93,6 +90,11 @@ class RestExceptionHandler {
     @ExceptionHandler(Exception::class)
     fun handleGenericException(ex: Exception): ResponseEntity<ApiError> {
         return buildErrorResponse(ex, HttpStatus.INTERNAL_SERVER_ERROR)
+    }
+
+    @ExceptionHandler(ReservationNotAvailableException::class)
+    fun handleReservationNotAvailable(ex: ReservationNotAvailableException): ResponseEntity<ApiError> {
+        return buildErrorResponse(ex, HttpStatus.CONFLICT)
     }
 
     private fun buildErrorResponse(ex: Exception, status: HttpStatus): ResponseEntity<ApiError> {

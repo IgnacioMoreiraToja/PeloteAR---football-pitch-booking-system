@@ -1,6 +1,7 @@
 package ar.edu.unq.pelotear.service.implementations
 
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.DuplicatedReservationException
+import ar.edu.unq.pelotear.errores.DuplicatedReservationException
+import ar.edu.unq.pelotear.errores.ReservationNotAvailableException
 import ar.edu.unq.pelotear.controller.DTOs.*
 import ar.edu.unq.pelotear.errores.ForbiddenToCancelReservation
 import ar.edu.unq.pelotear.errores.ReservationNotFoundException
@@ -142,7 +143,7 @@ open class ReservationServiceImpl(
 
     private fun validateDuplicatedReservationForDifferentUsers(reservationRequestDTO: ReservationRequestDTO) {
         if (reservationRepository.existsByPitchIdAndDateAndReservationHour(reservationRequestDTO.fieldID, reservationRequestDTO.date, reservationRequestDTO.hour)) {
-            throw DuplicatedReservationException()
+            throw ReservationNotAvailableException()
         }
     }
 

@@ -1,4 +1,4 @@
-package ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores
+package ar.edu.unq.pelotear.errores
 
 class DuplicatedReservationException: RuntimeException() {
     override val message: String
