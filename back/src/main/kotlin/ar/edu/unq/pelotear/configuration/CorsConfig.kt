@@ -14,7 +14,7 @@ open class CorsConfig {
         val corsConfig = CorsConfiguration()
 
         corsConfig.allowedOrigins = listOf("http://localhost:5173")
-        corsConfig.allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "OPTIONS")
+        corsConfig.allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
         corsConfig.allowedHeaders = listOf(
             "Authorization",
             "Refresh-Token",

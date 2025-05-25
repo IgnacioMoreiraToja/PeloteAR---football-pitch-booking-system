@@ -142,7 +142,13 @@ open class ComplexServiceImpl(
         complex.telephone = dto.telephone
         complex.openingHours = dto.openingHours
         complex.closingHours = dto.closingHours
-        complex.address = address
+        if (dto.latitude != 0.0 && dto.longitude != 0.0) {
+            complex.address = address
+            val point = GeoJsonPoint(dto.longitude, dto.latitude)
+            val complexMongo = complexMongoRepository.findByComplexId(dto.id)
+            complexMongo.location = point
+            complexMongoRepository.save(complexMongo)
+        }
 
         if (imageFile != null) {
             val base64Image = Base64.getEncoder().encodeToString(imageFile.bytes)
@@ -150,11 +156,6 @@ open class ComplexServiceImpl(
         }
 
         val updatedPostgres = complexPostgresRepository.save(complex)
-
-        val point = GeoJsonPoint(dto.longitude, dto.latitude)
-        val complexMongo = complexMongoRepository.findByComplexId(dto.id)
-        complexMongo.location = point
-        complexMongoRepository.save(complexMongo)
 
         return updatedPostgres.toResponseDTO()
     }
