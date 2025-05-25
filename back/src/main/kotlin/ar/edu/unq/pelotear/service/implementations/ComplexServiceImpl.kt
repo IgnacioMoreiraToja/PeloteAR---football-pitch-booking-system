@@ -1,9 +1,10 @@
 package ar.edu.unq.pelotear.service.implementations
 
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.ComplexNotFoundException
+import ar.edu.unq.pelotear.errores.ComplexNotFoundException
 import ar.edu.unq.pelotear.controller.DTOs.ComplexDTO
 import ar.edu.unq.pelotear.controller.DTOs.ComplexResponseDTO
 import ar.edu.unq.pelotear.controller.DTOs.PitchDTO
+import ar.edu.unq.pelotear.controller.DTOs.UpdateComplexDTO
 import ar.edu.unq.pelotear.model.ComplexMongo
 import ar.edu.unq.pelotear.model.ComplexPostgres
 import ar.edu.unq.pelotear.repositories.ComplexMongoRepository
@@ -125,5 +126,36 @@ open class ComplexServiceImpl(
             image = this.image,
             pitches = this.pitches.map { pitch -> PitchDTO.fromModel(pitch) }
         )
+    }
+
+    override fun updateComplex(
+        dto: UpdateComplexDTO,
+        imageFile: MultipartFile?,
+        userDetails: UserDetails
+    ): ComplexResponseDTO {
+        val user = userService.findByNickname(userDetails.username)
+        val complex = complexPostgresRepository.findByIdAndOwnerId(dto.id, user.id!!)
+            .orElseThrow { ComplexNotFoundException() }
+
+        val address = geocodingService.getAddressFromCoordinates(dto.latitude, dto.longitude)
+        complex.name = dto.name
+        complex.telephone = dto.telephone
+        complex.openingHours = dto.openingHours
+        complex.closingHours = dto.closingHours
+        complex.address = address
+
+        if (imageFile != null) {
+            val base64Image = Base64.getEncoder().encodeToString(imageFile.bytes)
+            complex.image = base64Image
+        }
+
+        val updatedPostgres = complexPostgresRepository.save(complex)
+
+        val point = GeoJsonPoint(dto.longitude, dto.latitude)
+        val complexMongo = complexMongoRepository.findByComplexId(dto.id)
+        complexMongo.location = point
+        complexMongoRepository.save(complexMongo)
+
+        return updatedPostgres.toResponseDTO()
     }
 }

@@ -7,9 +7,9 @@ import org.springframework.data.mongodb.core.mapping.Document
 @Document(collection = "complex_coordinates")
 data class ComplexMongo(
     @Id
-    val id: String? = null,      // Mongo seguirá generando ObjectId → String
-    val complexId: Long,         // Este es tu FK a Postgres
-    val location: GeoJsonPoint
+    val id: String? = null,
+    val complexId: Long,
+    var location: GeoJsonPoint
 ) {
     constructor() : this(
         id = null,

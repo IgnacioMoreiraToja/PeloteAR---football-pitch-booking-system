@@ -1,6 +1,6 @@
 package ar.edu.unq.pelotear.service.implementations
 
-import ar.edu.unq.pelotear.ar.edu.unq.pelotear.errores.NicknameAlreadyExistsException
+import ar.edu.unq.pelotear.errores.NicknameAlreadyExistsException
 import ar.edu.unq.pelotear.configuration.JwtProperties
 import ar.edu.unq.pelotear.controller.DTOs.LoginUserDTO
 import ar.edu.unq.pelotear.errores.InvalidRefreshTokenException
