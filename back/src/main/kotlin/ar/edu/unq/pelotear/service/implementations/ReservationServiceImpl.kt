@@ -40,8 +40,8 @@ open class ReservationServiceImpl(
         val pitch = pitchService.findByIdAndComplexId(reservationRequestDTO.fieldID, reservationRequestDTO.seatID)
         val shift = reservationRequestDTO.toModel(user, pitch)
 
-        validateDuplicatedTimeForReservation(user, reservationRequestDTO)
         validateDuplicatedReservationForDifferentUsers(reservationRequestDTO)
+        validateDuplicatedTimeForReservation(user, reservationRequestDTO)
         val savedPostgresReservation = reservationRepository.save(shift)
 
         user.addReservation(shift)
