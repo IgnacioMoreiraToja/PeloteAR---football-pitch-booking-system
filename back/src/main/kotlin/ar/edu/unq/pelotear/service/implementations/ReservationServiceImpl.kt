@@ -1,5 +1,6 @@
 package ar.edu.unq.pelotear.service.implementations
 
+import ar.edu.unq.pelotear.ar.edu.unq.pelotear.service.EmailSenderService
 import ar.edu.unq.pelotear.errores.DuplicatedReservationException
 import ar.edu.unq.pelotear.errores.ReservationNotAvailableException
 import ar.edu.unq.pelotear.controller.DTOs.*
@@ -8,12 +9,11 @@ import ar.edu.unq.pelotear.errores.ReservationNotFoundException
 import ar.edu.unq.pelotear.model.Pitch
 import ar.edu.unq.pelotear.model.Reservation
 import ar.edu.unq.pelotear.model.User
-import ar.edu.unq.pelotear.repositories.PitchRepository
 import ar.edu.unq.pelotear.repositories.ReservationRepository
-import ar.edu.unq.pelotear.repositories.UserRepository
 import ar.edu.unq.pelotear.service.PitchService
 import ar.edu.unq.pelotear.service.ReservationService
 import ar.edu.unq.pelotear.service.UserService
+import ar.edu.unq.pelotear.utils.getHTML
 import jakarta.transaction.Transactional
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Service
@@ -27,8 +27,7 @@ open class ReservationServiceImpl(
     private val reservationRepository: ReservationRepository,
     private val userService: UserService,
     private val pitchService: PitchService,
-    private val pitchRepository: PitchRepository,
-    private val userRepository: UserRepository
+    private val emailSenderServiceImpl: EmailSenderService
 ) : ReservationService {
 
     override fun createReservation(
@@ -48,6 +47,7 @@ open class ReservationServiceImpl(
         user.addReservation(shift)
         pitch.addReservation(shift)
 
+        handleCreatingReservation(shift, pitch)
 
         return savedPostgresReservation.toResponseDTO()
 
@@ -86,12 +86,11 @@ open class ReservationServiceImpl(
         val pitch = pitchService.findByIdAndComplexId(reservation.pitch?.id!!, reservation.pitch?.complex?.id!!)
 
         this.validateThereIsTimeToDelete(reservation)
-
         reservationRepository.deleteById(reservationId)
+        handleSendCancelReservationEmail(reservation, pitch)
 
         pitch.removeReservation(reservation)
         user.removeReservation(reservation)
-
         val reservations = reservationRepository.findAllByReservationOwnerId(user.id)
         val reservationsDTOs = reservations.map { res -> ReservationDTO.fromModel(res) }
 
@@ -125,7 +124,38 @@ open class ReservationServiceImpl(
         }
     }
 
+    private fun handleSendCancelReservationEmail(reservation: Reservation, pitch: Pitch) {
+        val hour = reservation.reservationHour
+        val pitchName = pitch.name
+        val date = reservation.date.toString()
+        val complexName = pitch.complex!!.name
+        val userEmail = reservation.reservationOwner!!.email
+        val pitchOwnerEmail = pitch.complex!!.owner!!.email
 
+        val ownerText = "La reserva en tu cancha $pitchName en la sede $complexName a las $hour ha sido cancelada! El turno fue ofrecido a los usuarios"
+        val userText = "Tu reserva en la cancah $pitchName en la sede $complexName a las $hour ha sido cancelada."
+        val htmlOwner: String = getHTML(date, hour, ownerText)
+        val htmlUser = getHTML(date, hour, userText)
+        emailSenderServiceImpl.sendEmail("Reserva cancelada!", htmlOwner, pitchOwnerEmail)
+        emailSenderServiceImpl.sendEmail("Reserva cancelada!", htmlUser, userEmail)
+    }
+
+    private fun handleCreatingReservation(reservation: Reservation, pitch: Pitch) {
+        val hour = reservation.reservationHour
+        val username = reservation.reservationOwner!!.nickname
+        val pitchName = pitch.name
+        val complexName = pitch.complex!!.name
+        val date = reservation.date.toString()
+        val userEmail = reservation.reservationOwner!!.email
+        val pitchOwnerEmail = pitch.complex!!.owner!!.email
+
+        val ownerText = "El usuario ${username} ha hecho una reserva para la sede ${complexName}, en la cancha ${pitchName}. Lo podes ver en Agenda!"
+        val userText = "Has reservado correctamente en la sede ${complexName}, en su cancha ${pitchName} a las ${hour}. Lo podes ver desde Mis reservas!"
+        val htmlOwner: String = getHTML(date, hour, ownerText)
+        val htmlUser = getHTML(date, hour, userText)
+        emailSenderServiceImpl.sendEmail("Cancha alquilada!", htmlOwner, pitchOwnerEmail)
+        emailSenderServiceImpl.sendEmail("Cancha alquilada!", htmlUser, userEmail)
+    }
 
     private fun ReservationRequestDTO.toModel(user: User, pitch: Pitch): Reservation {
         return Reservation(
