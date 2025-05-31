@@ -50,7 +50,7 @@ class EmailSenderServiceImplTest {
     @Test
     fun sendEmail() {
         var html: String = getHTML("2024-04-20", "16:00","El usuario Rodriguito reservo en la cancha El sapo pepe a las 16:00hs")
-        emailSenderServiceImpl.sendEmail("Cancha alquilada", html, "rodrimanuelbw@gmail.com")
+        emailSenderServiceImpl.sendEmail("Cancha alquilada", html, "cristopherbechtholdt@gmail.com")
         assertTrue(true)
     }
 }
